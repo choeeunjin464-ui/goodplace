@@ -534,7 +534,7 @@ function setRouteOptions(places){
    · 가로형 고화질(width≥600, height≥400, width>height, 16:10에 맞는 1.15~2.2 비율) 최우선
    · 세로로 긴 메뉴판·전단지(height>width*1.15)와 작은 썸네일(width<400)은 후순위
    · 2022년 이후 최신 사진, 티스토리·네이버블로그 등 리뷰 실사진 우대
-   카테고리 키워드 결과가 적으면 기본 검색어(지역+장소명)로 한 번 더 받아 합친다.
+   카테고리 키워드 결과와 기본 검색어(지역+장소명) 결과를 함께 받아(병행) 합친 풀에서 선별한다.
    자치구 동적 검색 장소는 선별된 image_url(최대 4개) → thumbnail_url 순서로,
    고정 추천 장소는 검증된 공개 실사진(PHOTOS)을 먼저 시도한 뒤 Daum 결과로 대체한다.
    모두 실패하면 .photo-off로 표시한다. */
@@ -606,22 +606,17 @@ function photoCandidates(docs){
 function fetchPlacePhoto(name,area,kind){
  const query=photoQuery(name,area,kind);
  if(PHOTO_CACHE.has(query))return PHOTO_CACHE.get(query);
- const req=searchDaumImage(query).then(async docs=>{
-  let all=docs.slice();
-  let cand=photoCandidates(all);
-  const wide=cand.filter(x=>x.w>=600&&x.h>=400&&x.w>x.h).length;
-  /* 카테고리 키워드 결과가 적거나 가로형 후보가 부족하면 기본 쿼리(지역+장소명)도 함께 본다 */
-  const a=photoArea(area),base=(a?a+' ':'')+name;
-  if(query!==base&&(docs.length<5||wide<3)){
-   const more=await searchDaumImage(base).catch(()=>[]);
-   all=all.concat(more);
-   cand=photoCandidates(all);
-  }
-  const urls=cand.slice(0,4).map(x=>x.url);
-  const thumb=(cand.find(x=>x.thumb)||{}).url;
-  if(thumb&&!urls.includes(thumb))urls.push(thumb);
-  return {urls};
- }).catch(()=>{PHOTO_CACHE.delete(query);return null});
+ const a=photoArea(area),base=(a?a+' ':'')+name;
+ /* 카테고리 키워드 쿼리와 기본 쿼리를 병행해 받아 후보 풀을 넓힌다 */
+ const req=Promise.all([searchDaumImage(query),query===base?Promise.resolve([]):searchDaumImage(base).catch(()=>[])])
+  .then(([docs,more])=>{
+   const cand=photoCandidates(docs.concat(more));
+   const urls=cand.slice(0,4).map(x=>x.url);
+   const thumb=(cand.find(x=>x.thumb)||{}).url;
+   if(thumb&&!urls.includes(thumb))urls.push(thumb);
+   return {urls};
+  })
+  .catch(()=>{PHOTO_CACHE.delete(query);return null});
  PHOTO_CACHE.set(query,req);
  return req;
 }
