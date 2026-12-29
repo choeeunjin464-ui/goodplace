@@ -75,7 +75,8 @@ h1 em{font-style:normal;color:var(--accent)}
 .card:nth-child(2) .card-top{background:var(--accent)}
 .card:nth-child(3) .card-top{background:#b6cfc4}
 .card-photo{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,var(--mint),#eef4f0);overflow:hidden}
-.card-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease)}
+.card-photo img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:transform .6s var(--ease),opacity .35s ease}
+.card-photo img.on{opacity:1}
 .card:hover .card-photo img{transform:scale(1.04)}
 .card-photo figcaption{position:absolute;right:10px;bottom:9px;font-size:10px;font-weight:700;color:#fff;background:rgba(12,27,24,.55);background:color-mix(in srgb,rgba(12,27,24,.55),transparent);backdrop-filter:blur(4px);padding:3px 9px;border-radius:50px;letter-spacing:.01em}
 .card-photo.photo-off{display:grid;place-items:center}
@@ -285,7 +286,7 @@ footer p{max-width:680px}
  </div>
 </section>
 </main>
-<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 카카오맵에서 확인해 주세요. 추천 카드의 사진은 해당 장소의 실제 사진이며 출처는 카드에 표시했습니다(한국관광공사·대한민국 구석구석, 위키미디어 공용, 서울특별시, 각 매장 공식 홈페이지). 한국관광공사 사진은 공공누리 제1유형(출처표시)에 따라 이용하고, 상단 배경과 소개 사진은 Unsplash입니다.</p></div></footer>
+<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 카카오맵에서 확인해 주세요. 추천 카드의 사진은 Daum 이미지 검색으로 해당 장소의 사진을 불러오며(저작권은 원저작자에게 있습니다), 검색한 사진을 불러오지 못한 일부 고정 장소만 한국관광공사·대한민국 구석구석, 위키미디어 공용, 서울특별시, 각 매장 공식 홈페이지의 공개 사진을 출처 표시와 함께 사용합니다. 한국관광공사 사진은 공공누리 제1유형(출처표시)에 따라 이용하고, 상단 배경과 소개 사진은 Unsplash입니다.</p></div></footer>
 <div class="toast" id="toast"></div>
 <script>
 /* ──────────────────────────────────────────────────────────────
@@ -296,6 +297,7 @@ footer p{max-width:680px}
    3) 이 파일은 file:// 로 더블클릭하지 말고 http://localhost 주소로 열어야 지도가 보입니다.
    ────────────────────────────────────────────────────────────── */
 const KAKAO_JS_KEY = "58ea7d512a497de8e31857ca3c85124d";
+const KAKAO_REST_KEY = "c292a75826c69d94f7736bbcbf48d9f2";
 const P=[
 ['성수',0,'난포','제철 재료를 쓰는 한식','date friend',4],
 ['성수',0,'소문난성수감자탕','든든하게 나눠 먹는 감자탕','friend work family',8],
@@ -325,7 +327,7 @@ P.push(
 const MAIN=['성수','을지로','합정','연남','안국·익선'];
 const GU='강남 강동 강북 강서 관악 광진 구로 금천 노원 도봉 동대문 동작 마포 서대문 서초 성동 성북 송파 양천 영등포 용산 은평 종로 중 중랑'.split(' ').map(g=>g+'구');
 const KIND=['음식점','카페','가볼 만한 곳'];
-/* 추천 장소 사진: 이름 -> [이미지 URL, 출처, 대체텍스트] */
+/* 고정 추천 장소의 공개 실사진(백업): 이름 -> [이미지 URL, 출처, 대체텍스트]. 평소에는 Daum 이미지 검색으로 실제 사진을 불러오고, 검색한 사진이 모두 로드되지 않을 때만 사용한다. */
 const PHOTOS={
 '난포':['https://cdn.visitkorea.or.kr/img/call?cmd=VIEW&id=693683dc-b0a3-4498-9de4-4b4fbfa200a6','한국관광공사','나무 벽과 파란 타일이 어우러진 난포 매장 내부'],
 '소문난성수감자탕':['https://cdn.visitkorea.or.kr/img/call?cmd=VIEW&id=9524cdd7-3857-451d-b401-60eecc0e1c88','한국관광공사','간판이 걸린 소문난성수감자탕 매장 입구'],
@@ -352,12 +354,6 @@ const PHOTOS={
 '청계천':['https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Seoul_Cheonggyecheon_night.jpg/960px-Seoul_Cheonggyecheon_night.jpg','위키미디어 공용','불빛이 비치는 밤의 청계천'],
 '세운상가':['https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/%EC%84%9C%EC%9A%B8_%EC%84%B8%EC%9A%B4%EC%83%81%EA%B0%80_%EB%AA%A8%EC%8A%B5.jpg/960px-%EC%84%9C%EC%9A%B8_%EC%84%B8%EC%9A%B4%EC%83%81%EA%B0%80_%EB%AA%A8%EC%8A%B5.jpg','위키미디어 공용','간판이 붙은 세운상가 건물']
 };
-/* 자치구 기본 카드용 카테고리별 사진: 음식점·카페·가볼 만한 곳 */
-const CAT_PHOTO=[
-['https://images.pexels.com/photos/15876419/pexels-photo-15876419.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','국물과 반찬이 놓인 한식 상'],
-['https://images.pexels.com/photos/3643406/pexels-photo-3643406.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','따뜻한 조명의 카페 내부'],
-['https://images.pexels.com/photos/14264287/pexels-photo-14264287.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','해 질 녘 서울 도심과 한옥 지붕']
-];
 /* 24곳 추천 장소의 실제 좌표 [위도, 경도] */
 const PLACE_COORDS={
 '난포':[37.54705,127.04267],
@@ -531,11 +527,57 @@ function setRouteOptions(places){
  $('routeFrom').innerHTML=opts;$('routeTo').innerHTML=opts;
  if(places.length>1)$('routeTo').selectedIndex=1;
 }
-function cardPhotoFallback(img){
- const fb=img.dataset.fallback;
- if(fb&&img.getAttribute('src')!==fb){img.src=fb;return}
- img.style.display='none';
- img.closest('.card-photo')?.classList.add('photo-off');
+/* ── Daum 이미지 검색으로 추천 장소의 실제 사진 불러오기 ─────────────────
+   dapi.kakao.com은 Access-Control-Allow-Origin: * 로 CORS를 허용한다.
+   후보 image_url(최대 4개) → thumbnail_url → 고정 장소의 공개 실사진 순서로 시도하고
+   모두 실패하면 .photo-off로 표시한다. 같은 검색어는 PHOTO_CACHE로 한 번만 요청한다. */
+const PHOTO_CACHE=new Map();
+function photoQuery(name,area){
+ const a=String(area||'').replace(/[·•.]/g,' ').replace(/\s+/g,' ').trim();
+ return (a?a+' ':'')+name;
+}
+function fetchPlacePhoto(name,area){
+ const query=photoQuery(name,area);
+ if(PHOTO_CACHE.has(query))return PHOTO_CACHE.get(query);
+ const req=fetch('https://dapi.kakao.com/v2/search/image?query='+encodeURIComponent(query)+'&size=8',{headers:{Authorization:'KakaoAK '+KAKAO_REST_KEY}})
+  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(data=>{
+   const docs=Array.isArray(data?.documents)?data.documents:[];
+   const https=u=>/^https:\/\//i.test(String(u||''));
+   const big=d=>Number(d.width)>=300&&Number(d.height)>=200;
+   const ordered=docs.map((d,i)=>({d,i})).filter(x=>https(x.d.image_url))
+    .sort((a,b)=>((big(a.d)?0:1)-(big(b.d)?0:1))||(a.i-b.i));
+   const urls=[];
+   ordered.forEach(({d})=>{if(urls.length<4&&!urls.includes(d.image_url))urls.push(d.image_url)});
+   const thumb=(docs.find(d=>https(d.thumbnail_url))||{}).thumbnail_url||null;
+   if(thumb&&!urls.includes(thumb))urls.push(thumb);
+   return {urls};
+  })
+  .catch(()=>{PHOTO_CACHE.delete(query);return null});
+ PHOTO_CACHE.set(query,req);
+ return req;
+}
+function setCardPhoto(fig,name,area){
+ const img=fig.querySelector('img'),cap=fig.querySelector('figcaption');
+ const fixed=PHOTOS[name]||null;
+ img.alt=fixed?fixed[2]:name+' 사진';
+ const off=()=>{img.onload=img.onerror=null;img.style.display='none';fig.classList.add('photo-off')};
+ fetchPlacePhoto(name,area).then(data=>{
+  if(!fig.isConnected)return;
+  const entries=[];
+  (data?data.urls:[]).forEach(u=>entries.push({url:u,credit:'사진: Daum 이미지 검색'}));
+  if(fixed)entries.push({url:fixed[0],credit:'사진: '+fixed[1]});
+  let i=0;
+  (function next(){
+   if(!fig.isConnected)return;
+   if(i>=entries.length){off();return}
+   const e=entries[i++];
+   img.referrerPolicy='no-referrer';
+   img.onload=()=>{img.onload=img.onerror=null;img.classList.add('on');if(cap)cap.textContent=e.credit};
+   img.onerror=()=>{img.onload=img.onerror=null;next()};
+   img.src=e.url;
+  })();
+ });
 }
 /* 자치구(인기 동네 외) 추천: 카카오 장소 검색(category_group_code)으로 실제 장소를 찾고, 분류에 맞지 않는 곳(키즈카페 등)은 제외한다 */
 const EXCLUDE_PLACE=/(키즈|어린이|유아|베이비|아동|패밀리|슬라임|만화|피시방|피씨방|PC방|pc방|보드게임|방탈출|독서실|스터디\s*카페|코인노래|노래방|오락실|인형뽑기|장난감|왁뿌|어린이집|유치원|학원|키즈존|kids|kidz)/i;
@@ -592,9 +634,9 @@ function renderPicks(area,picks){
  $('resultMeta').textContent=`${$('age').selectedOptions[0].text} · ${$('num').selectedOptions[0].text} · ${$('why').selectedOptions[0].text} 기준 추천`;
  $('cards').innerHTML=picks.map(p=>{
   const q=encodeURIComponent(p[2]+' '+area+' 서울');
-  const ph=(p[6]===false?null:PHOTOS[p[2]])||CAT_PHOTO[p[1]];
-  return `<article class="card"><div class="card-top"></div><figure class="card-photo" data-kind="${KIND[p[1]]}"><img src="${ph[0]}" alt="${ph[2]}" data-fallback="${CAT_PHOTO[p[1]][0]}" onerror="cardPhotoFallback(this)"><figcaption>사진: ${ph[1]}</figcaption></figure><div class="card-body"><span class="kind">${KIND[p[1]]}</span><h3>${p[2]}</h3><p>${p[3]}</p>${p[5]<n?'<span class="capacity">인원이 많아요 · 좌석 사전 확인</span>':'<span class="capacity">선택한 모임에 어울리는 장소</span>'}<div class="card-actions"><button class="pill pick" type="button" aria-expanded="false">이 장소 선택</button><div class="pop" inert><button type="button" data-set="routeFrom">출발지로 정하기</button><button type="button" data-set="routeTo">도착지로 정하기</button></div><a class="pill" href="${mapSearchUrl(p[2]+' '+area)}" target="_blank" rel="noopener">지도에서 보기 ↗</a><a class="pill light" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">사진 보기</a></div></div></article>`;
+  return `<article class="card"><div class="card-top"></div><figure class="card-photo" data-kind="${KIND[p[1]]}"><img alt="" referrerpolicy="no-referrer"><figcaption>사진: Daum 이미지 검색</figcaption></figure><div class="card-body"><span class="kind">${KIND[p[1]]}</span><h3>${p[2]}</h3><p>${p[3]}</p>${p[5]<n?'<span class="capacity">인원이 많아요 · 좌석 사전 확인</span>':'<span class="capacity">선택한 모임에 어울리는 장소</span>'}<div class="card-actions"><button class="pill pick" type="button" aria-expanded="false">이 장소 선택</button><div class="pop" inert><button type="button" data-set="routeFrom">출발지로 정하기</button><button type="button" data-set="routeTo">도착지로 정하기</button></div><a class="pill" href="${mapSearchUrl(p[2]+' '+area)}" target="_blank" rel="noopener">지도에서 보기 ↗</a><a class="pill light" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">사진 보기</a></div></div></article>`;
  }).join('');
+ $('cards').querySelectorAll('.card-photo').forEach((fig,i)=>setCardPhoto(fig,picks[i][2],area));
  setRouteOptions(currentPlaces);
  $('routeResult').innerHTML='<b>이동 경로 안내</b>출발지와 도착지를 선택하고 이동 수단을 고르세요.';
  $('results').scrollIntoView({behavior:'smooth'});
