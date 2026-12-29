@@ -125,25 +125,88 @@ footer p{max-width:680px}
 .map-placeholder span{display:block;max-width:520px;margin:0 auto;line-height:1.75}
 .map-placeholder code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--deep);word-break:break-all}
 
+/* 첫 화면: 서울의 밤 */
+.cover{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;color:#fff;background:linear-gradient(#0c1b2e,#1e3932 70%,#3b3a2a)}
+.cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;animation:drift 24s cubic-bezier(.45,0,.55,1) forwards}
+@keyframes drift{to{object-position:65% 50%}}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,18,32,.75),rgba(7,18,32,.3) 45%,rgba(8,26,22,.92))}
+.cover>nav,.cover-body,.credit{position:relative;z-index:1}
+.cover>nav{z-index:10}
+.cover .brand,.cover .brand span,.cover .nav-right{color:#fff}
+.cover-body{margin-top:auto;padding:40px 0 28px}
+.cover h1{color:#fff;font-size:clamp(44px,8vw,104px);margin:0 0 14px;letter-spacing:-.055em;animation:rise .7s var(--ease) both}
+.cover-body>p{font-size:17px;color:#dbe7e2;animation:rise .7s .1s var(--ease) both}
+.line{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:44px}
+.line::before{content:"";position:absolute;left:10%;right:10%;top:8px;height:4px;background:#3fc48a;transform-origin:left;animation:draw 1.1s .3s var(--ease) both}
+@keyframes draw{from{transform:scaleX(0)}}
+.station{position:relative;background:none;border:0;color:#fff;font-weight:800;font-size:14px;display:grid;justify-items:center;gap:10px;padding:0 2px}
+.station i{width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid #00754a;transition:transform .16s ease-out}
+.station:active i{transform:scale(.9)}
+@media(hover:hover){.station:hover i{transform:scale(1.35)}}
+.credit{align-self:flex-end;font-size:11px;color:#b8c7c1;padding:0 16px 12px;text-decoration:underline}
+.hero h2{font-size:clamp(40px,5vw,64px);line-height:1.15;letter-spacing:-.06em;color:var(--deep);margin:18px 0}
+.hero h2 em{font-style:normal;color:var(--accent)}
+/* 프로필 메뉴 */
+.profile{position:relative}
+.avatar{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff80;background:#ffffff26;color:#fff;display:grid;place-items:center;transition:transform .16s ease-out}
+.avatar:active{transform:scale(.95)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:200px;padding:6px;border-radius:16px;background:#fff;color:var(--deep);box-shadow:0 16px 40px #0004;z-index:30;
+ transform-origin:calc(100% - 22px) -8px;opacity:0;transform:scale(.95);visibility:hidden;
+ transition:opacity .13s ease-out,transform .13s ease-out,visibility 0s .13s}
+.menu.open{opacity:1;transform:none;visibility:visible;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1),visibility 0s}
+.menu.instant{transition:none}
+.menu a{display:block;padding:11px 12px;border-radius:10px}
+.menu a:hover,.menu a:focus-visible{background:var(--mint)}
+
+.slides{position:absolute;inset:0}
+.hero-visual .slides img{position:absolute;inset:0;min-height:0;opacity:0;transition:opacity .5s ease}
+.hero-visual .slides img.on{opacity:1}
+#slideSource{display:block;font-size:11px;color:var(--muted);text-decoration:underline}
+#slideSource[hidden]{display:none}
+
+.story{height:360vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--deep);color:#fff}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#081a16e6)}
+.say{position:absolute;z-index:1;left:max(24px,calc((100% - 1240px)/2));right:24px;bottom:120px;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+.say.on{opacity:1;visibility:visible}
+.say h2{font-size:clamp(36px,6vw,72px);line-height:1.2;letter-spacing:-.05em}
+.say p{max-width:520px;margin:12px 0}
+.say small{color:#b8c7c1}
+.stage .pill{position:absolute;z-index:2;left:max(24px,calc((100% - 1240px)/2));bottom:40px}
+.photo-strip figcaption small{display:block;font-size:10px;font-weight:500;color:var(--muted)}
+
 </style>
 </head>
 <body>
+
+<section class="cover">
+<img class="cover-photo" src="https://images.unsplash.com/photo-1546874177-9e664107314e?fm=jpg&q=85&w=2400&auto=format&fit=crop" alt="남산과 N서울타워가 보이는 서울 도심의 야경">
 <nav class="wrap">
  <a class="brand" href="#">good<span>place</span></a>
- <div class="nav-right"><a href="#results">추천 장소</a><a href="#map-section">지도·이동</a><a class="pill" href="#finder">장소 찾기</a></div>
+ <div class="nav-right"><a href="#results">추천 장소</a><a href="#map-section">지도·이동</a><a class="pill" href="#finder">장소 찾기</a>
+  <div class="profile">
+   <button class="avatar" id="profileBtn" type="button" aria-label="프로필 메뉴" aria-expanded="false" aria-controls="profileMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button>
+   <div class="menu" id="profileMenu"><a href="#about">우리 소개</a><a href="#finder">장소 찾기</a><a href="#results">추천 장소</a><a href="#map-section">지도·이동</a><a href="#photos">서울 사진</a></div>
+  </div></div>
 </nav>
+<div class="cover-body wrap"><h1>오늘, 서울<br>어디서 만날까?</h1><p>동네를 누르면 밥, 커피, 산책까지 한 코스로 골라 드려요.</p>
+<div class="line"><button class="station" type="button" data-area="성수"><i></i>성수</button><button class="station" type="button" data-area="을지로"><i></i>을지로</button><button class="station" type="button" data-area="안국·익선"><i></i>안국·익선</button><button class="station" type="button" data-area="연남"><i></i>연남</button><button class="station" type="button" data-area="합정"><i></i>합정</button></div></div>
+<a class="credit" href="https://unsplash.com/photos/lighted-city-skyline-at-night-Mwvhyd22Lyw" target="_blank" rel="noopener">사진: Yohan Cho, Unsplash</a>
+</section>
 <main>
+<section class="story" id="about" aria-label="goodplace 소개"><div class="stage"><img src="https://images.unsplash.com/photo-1638964663550-e2123ac8900b?fm=jpg&q=85&w=2400&auto=format&fit=crop" alt="경복궁" loading="lazy"><img src="https://images.unsplash.com/photo-1770236597463-5d2c7081f09b?fm=jpg&q=85&w=2400&auto=format&fit=crop" alt="북촌한옥마을" loading="lazy"><img src="https://images.unsplash.com/photo-1597891387547-99bb301e98ef?fm=jpg&q=85&w=2400&auto=format&fit=crop" alt="서울숲" loading="lazy"><div class="say"><h2>만날 곳 고민은 짧게</h2><p>goodplace는 서울에서 약속 장소를 고르는 일을 돕는 서비스예요.</p><small>경복궁 · 사진: Daniel Bernard, Unsplash</small></div><div class="say"><h2>누구를 만나는지부터</h2><p>연령대, 인원, 만남 목적, 지역을 고르면 거기에 맞춰 골라 드려요.</p><small>북촌한옥마을 · 사진: Jean Carlo Emer, Unsplash</small></div><div class="say"><h2>밥, 커피, 그리고 산책</h2><p>음식점과 카페, 가볼 만한 곳을 한 코스로 이어 드려요.</p><small>서울숲 · 사진: Yonghyun Lee, Unsplash</small></div><a class="pill" href="#finder">장소 찾기</a></div></section>
 <header class="wrap">
  <div class="hero">
   <div class="hero-copy">
    <div class="eyebrow">A GOOD PLACE TO MEET</div>
-   <h1>만남이 더 좋은<br><em>장소가 되도록.</em></h1>
+   <h2>만남이 더 좋은<br><em>장소가 되도록.</em></h2>
    <p>누구와, 어떤 목적으로 만나는지 고르면 음식점부터 카페와 주변 명소까지 어울리는 코스를 제안해요.</p>
    <div class="hero-note"><i></i> 취향에 맞는 장소 세 곳을 한 번에 찾아보세요</div>
   </div>
   <div class="hero-visual">
-   <img id="heroPhoto" alt="서울의 감각적인 만남 장소" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Seoul_Skyline_from_Namsan.jpg/1200px-Seoul_Skyline_from_Namsan.jpg">
-   <div class="hero-label"><b>오늘의 만남, 어디서?</b><small>좋은 장소가 좋은 시간을 만들어요.</small></div>
+   <div class="slides" id="slides"></div>
+   <div class="hero-label"><b id="slideName">오늘의 만남, 어디서?</b><small id="slideText">좋은 장소가 좋은 시간을 만들어요.</small><a id="slideSource" target="_blank" rel="noopener" hidden>사진: 위키백과</a></div>
   </div>
  </div>
  <div class="photo-strip" id="photos" aria-label="서울의 장소 사진"></div>
@@ -197,7 +260,7 @@ footer p{max-width:680px}
  </div>
 </section>
 </main>
-<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 카카오맵에서 확인해 주세요. 사진은 위키백과 공개 이미지 API에서 불러옵니다.</p></div></footer>
+<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 카카오맵에서 확인해 주세요. 사진은 Unsplash와 위키백과에서 불러옵니다.</p></div></footer>
 <div class="toast" id="toast"></div>
 <script>
 /* ──────────────────────────────────────────────────────────────
@@ -434,17 +497,74 @@ $('f').addEventListener('submit',e=>{
 });
 const SPOTS=['경복궁','북촌한옥마을','서울숲','N서울타워','광장시장','청계천','동대문디자인플라자','별마당 도서관','석촌호수','익선동','망원시장','경의선숲길'];
 $('photos').innerHTML=SPOTS.map(t=>`<figure><a target="_blank" rel="noopener" href="${mapSearchUrl(t)}" data-t="${t}"></a><figcaption>${t}</figcaption></figure>`).join('');
+const HD={"경복궁": ["https://images.unsplash.com/photo-1638964663550-e2123ac8900b?fm=jpg&q=85&w=800&auto=format&fit=crop", "Daniel Bernard"], "북촌한옥마을": ["https://images.unsplash.com/photo-1770236597463-5d2c7081f09b?fm=jpg&q=85&w=800&auto=format&fit=crop", "Jean Carlo Emer"], "서울숲": ["https://images.unsplash.com/photo-1597891387547-99bb301e98ef?fm=jpg&q=85&w=800&auto=format&fit=crop", "Yonghyun Lee"], "N서울타워": ["https://images.unsplash.com/photo-1570191913384-7b4ff11716e7?fm=jpg&q=85&w=800&auto=format&fit=crop", "Robson Hatsukami Morgan"], "광장시장": ["https://images.unsplash.com/photo-1628532431030-3b6d433ed166?fm=jpg&q=85&w=800&auto=format&fit=crop", "Clement"], "청계천": ["https://images.unsplash.com/photo-1766662539161-2be9c2cdbdc1?fm=jpg&q=85&w=800&auto=format&fit=crop", "Jakub Tomasik"], "동대문디자인플라자": ["https://images.unsplash.com/photo-1746822708757-d3e855bc457d?fm=jpg&q=85&w=800&auto=format&fit=crop", "Rowoju"], "별마당 도서관": ["https://images.unsplash.com/photo-1761824197886-36ec97a975f0?fm=jpg&q=85&w=800&auto=format&fit=crop", "Greg Willson"]};
+document.querySelectorAll('[data-t]').forEach(a=>{
+ const h=HD[a.dataset.t];if(!h)return;
+ const i=new Image();i.src=h[0];i.alt=a.dataset.t;a.append(i);
+ a.nextElementSibling.insertAdjacentHTML('beforeend',`<small>사진: ${h[1]}, Unsplash</small>`);
+});
 fetch('https://ko.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&pilimit=50&titles='+encodeURIComponent(SPOTS.join('|')))
 .then(r=>r.json()).then(({query:q})=>{
  const alias={};[...(q.normalized||[]),...(q.redirects||[])].forEach(x=>alias[x.from]=x.to);
  document.querySelectorAll('[data-t]').forEach(a=>{
+  if(a.querySelector('img'))return;
   let t=a.dataset.t;while(alias[t])t=alias[t];
   const p=Object.values(q.pages).find(p=>p.title===t);
   if(p?.thumbnail){const i=new Image();i.src=p.thumbnail.source;i.alt=a.dataset.t;i.loading='lazy';a.append(i)}
   else a.closest('figure').remove();
  });
 }).catch(()=>{});
+/* 오른쪽 상단 사진: Unsplash 사진을 2초마다 교체 */
+(function(){
+ const list=[];let now;
+ function show(item){
+  now?.img.classList.remove('on');now=item;item.img.classList.add('on');
+  $('slideName').textContent=item.name;$('slideText').textContent=item.text;
+  $('slideSource').textContent='사진: '+item.by+', Unsplash';
+  $('slideSource').href=item.url;$('slideSource').hidden=false;
+ }
+ [
+  ['1637070875173-1ecab5fff748','다리 위의 야경','반짝이는 밤에 만나요','Ethan Brooke','a-view-of-a-city-at-night-from-a-bridge-E0awymZfM1k'],
+  ['1538485399081-7191377e8241','네온 골목','걷다가 마음에 드는 곳으로','Stéphan Valentin','neon-street-in-seoul-at-night-wepDTOWs4d0'],
+  ['1630229441478-b499962b8992','도심의 스카이라인','퇴근 후의 서울','zero take','city-skyline-during-night-time-mkwvOX3tXc4'],
+  ['1692103675608-6e635afa077b','밤의 식당 앞','마주 앉아 나누는 저녁','Le Thanh Huyen','a-group-of-people-sitting-outside-of-a-restaurant-at-night-jelYkM9qpTk'],
+  ['1634719887228-9936cb61cba4','강변 풍경','물길 따라 천천히','Ori Song','a-bridge-over-a-river-with-a-city-in-the-background-GFl323sIhJU'],
+ ].forEach(([id,name,text,by,slug])=>{
+  const img=new Image();img.alt=name;
+  const item={name,text,by,img,url:'https://unsplash.com/photos/'+slug};
+  img.onload=()=>{list.push(item);if(list.length===1)show(item)};
+  img.onerror=()=>img.remove();
+  img.src='https://images.unsplash.com/photo-'+id+'?fm=jpg&q=85&w=1600&auto=format&fit=crop';
+  $('slides').append(img);
+ });
+ const box=document.querySelector('.hero-visual');
+ setInterval(()=>{if(list.length>1&&!box.matches(':hover'))show(list[(list.indexOf(now)+1)%list.length])},2000);
+})();
 $('tape').textContent='GOOD PEOPLE, GOOD PLACES · 밥 먹고 커피 마시고 한 곳 더 · '.repeat(12);
+/* 첫 화면 동네 버튼 */
+document.querySelectorAll('[data-area]').forEach(b=>b.addEventListener('click',()=>{$('area').value=b.dataset.area;$('f').requestSubmit()}));
+/* 프로필 메뉴: CSS transition이라 열리는 중에 다시 눌러도 현재 위치에서 되돌아감 */
+const btn=$('profileBtn'),menu=$('profileMenu');
+function setMenu(open,instant){
+ menu.classList.toggle('instant',!!instant);
+ menu.classList.toggle('open',open);
+ menu.inert=!open;
+ btn.setAttribute('aria-expanded',open);
+}
+menu.inert=true;
+btn.addEventListener('click',e=>setMenu(!menu.classList.contains('open'),e.detail===0));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.profile'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){setMenu(false,true);btn.focus()}});
+menu.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+menu.parentElement.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.parentElement.contains(e.relatedTarget))setMenu(false,true)});
+/* 소개: 스크롤한 만큼 다음 장소 사진이 아래에서 올라옴 */
+const story=document.querySelector('.story'),shots=[...story.querySelectorAll('img')],says=[...story.querySelectorAll('.say')];
+function onScroll(){
+ const r=story.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))*(shots.length-1);
+ shots.forEach((img,i)=>{if(i)img.style.clipPath=`inset(${(1-Math.min(1,Math.max(0,p-i+1)))*100}% 0 0 0)`});
+ says.forEach((t,i)=>t.classList.toggle('on',i===Math.round(p)));
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
 loadKakaoSdk();
 </script>
 </body>
