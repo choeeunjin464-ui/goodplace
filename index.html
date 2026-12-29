@@ -585,6 +585,7 @@ async function searchAreaPlaces(area){
  return picks.length?picks:null;
 }
 function renderPicks(area,picks){
+ const n=+$('num').value;
  last=picks.map(p=>p[2]);
  currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1],lat:p[7],lng:p[8]}));
  $('title').textContent=`${area}에서 만나는 좋은 시간`;
