@@ -74,6 +74,13 @@ h1 em{font-style:normal;color:var(--accent)}
 .card-top{height:8px;background:var(--mint)}
 .card:nth-child(2) .card-top{background:var(--accent)}
 .card:nth-child(3) .card-top{background:#b6cfc4}
+.card-photo{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,var(--mint),#eef4f0);overflow:hidden}
+.card-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease)}
+.card:hover .card-photo img{transform:scale(1.04)}
+.card-photo figcaption{position:absolute;right:10px;bottom:9px;font-size:10px;font-weight:700;color:#fff;background:rgba(12,27,24,.55);background:color-mix(in srgb,rgba(12,27,24,.55),transparent);backdrop-filter:blur(4px);padding:3px 9px;border-radius:50px;letter-spacing:.01em}
+.card-photo.photo-off{display:grid;place-items:center}
+.card-photo.photo-off::before{content:attr(data-kind);font-size:12px;letter-spacing:.12em;font-weight:800;color:var(--accent);text-transform:uppercase}
+.card-photo.photo-off figcaption{display:none}
 .card-body{padding:23px;display:flex;flex-direction:column;gap:10px;flex:1}
 .kind{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800}
 .card h3{font-size:25px;line-height:1.25;letter-spacing:-.05em;color:var(--deep)}
@@ -260,7 +267,7 @@ footer p{max-width:680px}
  </div>
 </section>
 </main>
-<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 카카오맵에서 확인해 주세요. 사진은 Unsplash와 위키백과에서 불러옵니다.</p></div></footer>
+<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 카카오맵에서 확인해 주세요. 사진은 Unsplash, Pexels와 위키미디어 공용에서 불러오며, 추천 카드의 사진은 장소에 어울리는 대표 이미지입니다.</p></div></footer>
 <div class="toast" id="toast"></div>
 <script>
 /* ──────────────────────────────────────────────────────────────
@@ -300,6 +307,39 @@ P.push(
 const MAIN=['성수','을지로','합정','연남','안국·익선'];
 const GU='강남 강동 강북 강서 관악 광진 구로 금천 노원 도봉 동대문 동작 마포 서대문 서초 성동 성북 송파 양천 영등포 용산 은평 종로 중 중랑'.split(' ').map(g=>g+'구');
 const KIND=['음식점','카페','가볼 만한 곳'];
+/* 추천 장소 사진: 이름 -> [이미지 URL, 출처, 대체텍스트] */
+const PHOTOS={
+'난포':['https://images.pexels.com/photos/31150502/pexels-photo-31150502.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','반찬이 정갈하게 차려진 한식 상'],
+'소문난성수감자탕':['https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Gamja-tang_%2831174530224%29.jpg/960px-Gamja-tang_%2831174530224%29.jpg','위키미디어 공용','김이 오르는 감자탕 한 냄비'],
+'어니언 성수':['https://images.pexels.com/photos/38796661/pexels-photo-38796661.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','빵과 꽃이 놓인 베이커리 진열대'],
+'대림창고':['https://images.pexels.com/photos/31368760/pexels-photo-31368760.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','높은 천장과 나무 가구가 있는 카페 내부'],
+'서울숲':['https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Seoul_Forest_boardwalk_with_tables.jpg/960px-Seoul_Forest_boardwalk_with_tables.jpg','위키미디어 공용','나무 데크와 테이블이 있는 서울숲 산책로'],
+'디뮤지엄':['https://images.pexels.com/photos/11892571/pexels-photo-11892571.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','흰 벽에 작품이 걸린 전시 공간'],
+'토속촌삼계탕':['https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Dish_of_Samgyetang.jpg/960px-Dish_of_Samgyetang.jpg','위키미디어 공용','진한 국물의 삼계탕 한 그릇'],
+'익선동 한옥거리 맛집':['https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_1.jpg/960px-Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_1.jpg','위키미디어 공용','한옥 처마가 이어지는 익선동 골목'],
+'어니언 안국':['https://images.pexels.com/photos/4847619/pexels-photo-4847619.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','기와지붕이 있는 한옥 카페'],
+'블루보틀 삼청':['https://images.pexels.com/photos/19723759/pexels-photo-19723759.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','드리퍼에 물을 붓는 핸드드립 커피'],
+'국립현대미술관 서울':['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/MMCA_Seoul_2016.jpg/960px-MMCA_Seoul_2016.jpg','위키미디어 공용','국립현대미술관 서울 앞마당'],
+'북촌한옥마을':['https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Bukchon_Hanok_Village_%EB%B6%81%EC%B4%8C_%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84_October_1_2020_15.jpg/960px-Bukchon_Hanok_Village_%EB%B6%81%EC%B4%8C_%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84_October_1_2020_15.jpg','위키미디어 공용','담장과 기와가 이어지는 북촌 한옥 골목'],
+'툭툭누들타이':['https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Ang_Thong_%282024%29_-_%22ancient%22_pad_thai_%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B9%82%E0%B8%9A%E0%B8%A3%E0%B8%B2%E0%B8%93.jpg/960px-Ang_Thong_%282024%29_-_%22ancient%22_pad_thai_%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B9%82%E0%B8%9A%E0%B8%A3%E0%B8%B2%E0%B8%93.jpg','위키미디어 공용','접시에 담긴 팟타이'],
+'테일러커피 연남':['https://images.pexels.com/photos/12182477/pexels-photo-12182477.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','어두운 나무 탁자 위의 라테'],
+'경의선숲길 연남':['https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Yeonnam-dong_Gyeongui_Line_Forest_Park_%281%29.jpg/960px-Yeonnam-dong_Gyeongui_Line_Forest_Park_%281%29.jpg','위키미디어 공용','물길과 나무가 이어지는 경의선숲길'],
+'옥동식':['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Dwaeji-gomtang.jpg/960px-Dwaeji-gomtang.jpg','위키미디어 공용','파를 얹은 돼지곰탕 한 사발'],
+'앤트러사이트 합정':['https://images.pexels.com/photos/34654506/pexels-photo-34654506.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','창가와 어두운 가구가 있는 카페 좌석'],
+'망원시장':['https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Mercado_Mangwon_en_Se%C3%BAl.jpg/960px-Mercado_Mangwon_en_Se%C3%BAl.jpg','위키미디어 공용','수산물 가게가 늘어선 망원시장'],
+'우래옥':['https://images.pexels.com/photos/31892092/pexels-photo-31892092.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','달걀을 얹은 물냉면 한 그릇'],
+'양미옥':['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Korean.food-gobchang.gui-01.jpg/960px-Korean.food-gobchang.gui-01.jpg','위키미디어 공용','불판 위의 양념 곱창구이'],
+'커피한약방':['https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_5.jpg/960px-Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_5.jpg','위키미디어 공용','가게가 늘어선 익선동 골목'],
+'혜민당':['https://images.pexels.com/photos/36783994/pexels-photo-36783994.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','딸기 빙수 디저트'],
+'청계천':['https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Seoul_Cheonggyecheon_night.jpg/960px-Seoul_Cheonggyecheon_night.jpg','위키미디어 공용','불빛이 비치는 밤의 청계천'],
+'세운상가':['https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/%EC%84%9C%EC%9A%B8_%EC%84%B8%EC%9A%B4%EC%83%81%EA%B0%80_%EB%AA%A8%EC%8A%B5.jpg/960px-%EC%84%9C%EC%9A%B8_%EC%84%B8%EC%9A%B4%EC%83%81%EA%B0%80_%EB%AA%A8%EC%8A%B5.jpg','위키미디어 공용','간판이 붙은 세운상가 건물']
+};
+/* 자치구 기본 카드용 카테고리별 사진: 음식점·카페·가볼 만한 곳 */
+const CAT_PHOTO=[
+['https://images.pexels.com/photos/15876419/pexels-photo-15876419.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','국물과 반찬이 놓인 한식 상'],
+['https://images.pexels.com/photos/3643406/pexels-photo-3643406.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','따뜻한 조명의 카페 내부'],
+['https://images.pexels.com/photos/14264287/pexels-photo-14264287.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','해 질 녘 서울 도심과 한옥 지붕']
+];
 /* 24곳 추천 장소의 실제 좌표 [위도, 경도] */
 const PLACE_COORDS={
 '난포':[37.54705,127.04267],
@@ -472,6 +512,12 @@ function setRouteOptions(places){
  $('routeFrom').innerHTML=opts;$('routeTo').innerHTML=opts;
  if(places.length>1)$('routeTo').selectedIndex=1;
 }
+function cardPhotoFallback(img){
+ const fb=img.dataset.fallback;
+ if(fb&&img.getAttribute('src')!==fb){img.src=fb;return}
+ img.style.display='none';
+ img.closest('.card-photo')?.classList.add('photo-off');
+}
 $('f').addEventListener('submit',e=>{
  e.preventDefault();
  const area=$('area').value,why=$('why').value,n=+$('num').value,age=+$('age').value;
@@ -488,7 +534,8 @@ $('f').addEventListener('submit',e=>{
  $('resultMeta').textContent=`${$('age').selectedOptions[0].text} · ${$('num').selectedOptions[0].text} · ${$('why').selectedOptions[0].text} 기준 추천`;
  $('cards').innerHTML=picks.map(p=>{
   const q=encodeURIComponent(p[2]+' '+area+' 서울');
-  return `<article class="card"><div class="card-top"></div><div class="card-body"><span class="kind">${KIND[p[1]]}</span><h3>${p[2]}</h3><p>${p[3]}</p>${p[5]<n?'<span class="capacity">인원이 많아요 · 좌석 사전 확인</span>':'<span class="capacity">선택한 모임에 어울리는 장소</span>'}<div class="card-actions"><a class="pill" href="${mapSearchUrl(p[2]+' '+area)}" target="_blank" rel="noopener">지도에서 보기 ↗</a><a class="pill light" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">사진 보기</a></div></div></article>`;
+  const ph=PHOTOS[p[2]]||CAT_PHOTO[p[1]];
+  return `<article class="card"><div class="card-top"></div><figure class="card-photo" data-kind="${KIND[p[1]]}"><img src="${ph[0]}" alt="${ph[2]}" data-fallback="${CAT_PHOTO[p[1]][0]}" onerror="cardPhotoFallback(this)"><figcaption>사진: ${ph[1]}</figcaption></figure><div class="card-body"><span class="kind">${KIND[p[1]]}</span><h3>${p[2]}</h3><p>${p[3]}</p>${p[5]<n?'<span class="capacity">인원이 많아요 · 좌석 사전 확인</span>':'<span class="capacity">선택한 모임에 어울리는 장소</span>'}<div class="card-actions"><a class="pill" href="${mapSearchUrl(p[2]+' '+area)}" target="_blank" rel="noopener">지도에서 보기 ↗</a><a class="pill light" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">사진 보기</a></div></div></article>`;
  }).join('');
  setRouteOptions(currentPlaces);
  $('routeResult').innerHTML='<b>이동 경로 안내</b>출발지와 도착지를 선택하고 이동 수단을 고르세요.';
