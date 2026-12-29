@@ -286,7 +286,7 @@ footer p{max-width:680px}
  </div>
 </section>
 </main>
-<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 카카오맵에서 확인해 주세요. 추천 카드의 사진은 Daum 이미지 검색으로 해당 장소의 사진을 불러오며(저작권은 원저작자에게 있습니다), 검색한 사진을 불러오지 못한 일부 고정 장소만 한국관광공사·대한민국 구석구석, 위키미디어 공용, 서울특별시, 각 매장 공식 홈페이지의 공개 사진을 출처 표시와 함께 사용합니다. 한국관광공사 사진은 공공누리 제1유형(출처표시)에 따라 이용하고, 상단 배경과 소개 사진은 Unsplash입니다.</p></div></footer>
+<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 카카오맵에서 확인해 주세요. 추천 카드의 사진은 고정 추천 장소의 경우 한국관광공사·대한민국 구석구석, 위키미디어 공용, 서울특별시, 각 매장 공식 홈페이지의 공개 사진을 출처 표시와 함께 사용하고(한국관광공사 사진은 공공누리 제1유형(출처표시)에 따라 이용), 자치구 추천 장소는 Daum 이미지 검색으로 실제 장소 사진을 불러옵니다(저작권은 원저작자에게 있습니다). 상단 배경과 소개 사진은 Unsplash입니다.</p></div></footer>
 <div class="toast" id="toast"></div>
 <script>
 /* ──────────────────────────────────────────────────────────────
@@ -529,8 +529,10 @@ function setRouteOptions(places){
 }
 /* ── Daum 이미지 검색으로 추천 장소의 실제 사진 불러오기 ─────────────────
    dapi.kakao.com은 Access-Control-Allow-Origin: * 로 CORS를 허용한다.
-   후보 image_url(최대 4개) → thumbnail_url → 고정 장소의 공개 실사진 순서로 시도하고
-   모두 실패하면 .photo-off로 표시한다. 같은 검색어는 PHOTO_CACHE로 한 번만 요청한다. */
+   모든 카드가 렌더링될 때 검색어(지역 + 장소명)로 한 번 요청하고(PHOTO_CACHE로 중복 방지),
+   자치구 동적 검색 장소는 후보 image_url(최대 4개) → thumbnail_url 순서로,
+   고정 추천 장소는 검증된 공개 실사진(PHOTOS)을 먼저 시도한 뒤 Daum 결과로 대체한다.
+   모두 실패하면 .photo-off로 표시한다. */
 const PHOTO_CACHE=new Map();
 function photoQuery(name,area){
  const a=String(area||'').replace(/[·•.]/g,' ').replace(/\s+/g,' ').trim();
@@ -561,23 +563,28 @@ function setCardPhoto(fig,name,area){
  const img=fig.querySelector('img'),cap=fig.querySelector('figcaption');
  const fixed=PHOTOS[name]||null;
  img.alt=fixed?fixed[2]:name+' 사진';
+ const pending=fetchPlacePhoto(name,area);
  const off=()=>{img.onload=img.onerror=null;img.style.display='none';fig.classList.add('photo-off')};
- fetchPlacePhoto(name,area).then(data=>{
-  if(!fig.isConnected)return;
-  const entries=[];
-  (data?data.urls:[]).forEach(u=>entries.push({url:u,credit:'사진: Daum 이미지 검색'}));
-  if(fixed)entries.push({url:fixed[0],credit:'사진: '+fixed[1]});
+ const tryList=(list,done)=>{
   let i=0;
-  (function next(){
+  (function step(){
    if(!fig.isConnected)return;
-   if(i>=entries.length){off();return}
-   const e=entries[i++];
+   if(i>=list.length){done();return}
+   const e=list[i++];
    img.referrerPolicy='no-referrer';
    img.onload=()=>{img.onload=img.onerror=null;img.classList.add('on');if(cap)cap.textContent=e.credit};
-   img.onerror=()=>{img.onload=img.onerror=null;next()};
+   img.onerror=()=>{img.onload=img.onerror=null;step()};
    img.src=e.url;
   })();
+ };
+ const fromDaum=()=>pending.then(data=>{
+  if(!fig.isConnected)return;
+  tryList((data?data.urls:[]).map(u=>({url:u,credit:'사진: Daum 이미지 검색'})),off);
  });
+ /* 고정 장소는 검증된 공개 실사진을 먼저 보여주고, 그 사진이 안 뜰 때만 Daum 검색 결과로 대체한다.
+    자치구 동적 검색 장소는 Daum 검색 결과를 바로 사용한다. */
+ if(fixed)tryList([{url:fixed[0],credit:'사진: '+fixed[1]}],fromDaum);
+ else fromDaum();
 }
 /* 자치구(인기 동네 외) 추천: 카카오 장소 검색(category_group_code)으로 실제 장소를 찾고, 분류에 맞지 않는 곳(키즈카페 등)은 제외한다 */
 const EXCLUDE_PLACE=/(키즈|어린이|유아|베이비|아동|패밀리|슬라임|만화|피시방|피씨방|PC방|pc방|보드게임|방탈출|독서실|스터디\s*카페|코인노래|노래방|오락실|인형뽑기|장난감|왁뿌|어린이집|유치원|학원|키즈존|kids|kidz)/i;
