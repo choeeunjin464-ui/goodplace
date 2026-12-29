@@ -68,8 +68,8 @@ h1 em{font-style:normal;color:var(--accent)}
 #results{padding:78px 0 64px;scroll-margin-top:24px}
 .result-meta{font-size:13px;color:var(--muted);margin-top:8px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.card{background:var(--paper);border:1px solid rgba(30,57,50,.05);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;animation:rise .6s var(--ease) both}
-.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+.card{background:var(--paper);border:1px solid rgba(30,57,50,.05);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;animation:deal .75s cubic-bezier(.23,1,.32,1) .25s backwards}
+.card:nth-child(1){--x:-40px;--r:-4deg}.card:nth-child(2){animation-delay:.4s}.card:nth-child(3){animation-delay:.55s;--x:40px;--r:4deg}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .card-top{height:8px;background:var(--mint)}
 .card:nth-child(2) .card-top{background:var(--accent)}
@@ -182,6 +182,24 @@ footer p{max-width:680px}
 .say small{color:#b8c7c1}
 .stage .pill{position:absolute;z-index:2;left:max(24px,calc((100% - 1240px)/2));bottom:40px}
 .photo-strip figcaption small{display:block;font-size:10px;font-weight:500;color:var(--muted)}
+
+/* 카드 확대: transition이라 도중에 벗어나거나 다시 눌러도 그 지점에서 이어짐 */
+.card{position:relative;transform-origin:30% 90%;transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s ease}
+.card.open,.card:focus-within{z-index:2;transform:scale(1.04);box-shadow:0 22px 48px rgba(30,57,50,.18)}
+@media(hover:hover) and (pointer:fine){.card:hover{z-index:2;transform:scale(1.04);box-shadow:0 22px 48px rgba(30,57,50,.18)}}
+.card-actions{position:relative}
+.pop{position:absolute;left:0;bottom:calc(100% + 6px);width:180px;padding:6px;border-radius:14px;background:#fff;box-shadow:0 14px 36px #0003;z-index:3;
+ transform-origin:44px calc(100% + 24px);opacity:0;transform:scale(.95);visibility:hidden;transition:opacity .13s ease-out,transform .13s ease-out,visibility 0s .13s}
+.card.open .pop{opacity:1;transform:none;visibility:visible;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1),visibility 0s}
+.card .pop.instant{transition:none}
+.pop button{display:block;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:700;color:var(--deep)}
+.pop button:hover,.pop button:focus-visible{background:var(--mint)}
+
+/* 결과 등장: 세 장이 차례로 펼쳐지고 사진이 따라 열림 (translate·rotate라 확대 효과와 겹치지 않음) */
+@keyframes deal{from{opacity:0;translate:var(--x,0) 70px;rotate:var(--r,0deg);scale:.92}}
+.card .card-photo{animation:reveal .7s cubic-bezier(.77,0,.175,1) .5s backwards}
+.card:nth-child(2) .card-photo{animation-delay:.65s}.card:nth-child(3) .card-photo{animation-delay:.8s}
+@keyframes reveal{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 
 </style>
 </head>
@@ -316,7 +334,7 @@ const PHOTOS={
 '서울숲':['https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Seoul_Forest_boardwalk_with_tables.jpg/960px-Seoul_Forest_boardwalk_with_tables.jpg','위키미디어 공용','나무 데크와 테이블이 있는 서울숲 산책로'],
 '디뮤지엄':['https://images.pexels.com/photos/11892571/pexels-photo-11892571.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','흰 벽에 작품이 걸린 전시 공간'],
 '토속촌삼계탕':['https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Dish_of_Samgyetang.jpg/960px-Dish_of_Samgyetang.jpg','위키미디어 공용','진한 국물의 삼계탕 한 그릇'],
-'익선동 한옥거리 맛집':['https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_1.jpg/960px-Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_1.jpg','위키미디어 공용','한옥 처마가 이어지는 익선동 골목'],
+'익선동 한옥거리 맛집':['https://english.seoul.go.kr/wp-content/uploads/2021/04/Ikseon-dong-in-Seoul-8.jpg','서울특별시','꽃이 핀 익선동 한옥 골목'],
 '어니언 안국':['https://images.pexels.com/photos/4847619/pexels-photo-4847619.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','기와지붕이 있는 한옥 카페'],
 '블루보틀 삼청':['https://images.pexels.com/photos/19723759/pexels-photo-19723759.jpeg?auto=compress&cs=tinysrgb&w=900','Pexels','드리퍼에 물을 붓는 핸드드립 커피'],
 '국립현대미술관 서울':['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/MMCA_Seoul_2016.jpg/960px-MMCA_Seoul_2016.jpg','위키미디어 공용','국립현대미술관 서울 앞마당'],
@@ -381,7 +399,7 @@ const MODE_BY={walk:'walk',public:'traffic',car:'car'};
 const $=id=>document.getElementById(id);
 const group=(t,a)=>`<optgroup label="${t}">${a.map(v=>`<option>${v}</option>`).join('')}</optgroup>`;
 $('area').innerHTML=group('인기 동네',MAIN)+group('서울 전체 자치구',GU);
-let last=[],map=null,markers=[],openInfo=null,routeLine=null,currentPlaces=[],placeCoords={},kakaoState='idle';
+let last=[],map=null,markers=[],openInfo=null,routeLine=null,currentPlaces=[],placeCoords={},kakaoState='idle',kakaoReady=false;
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
 /* 카카오맵 공식 URL (https://apis.map.kakao.com/web/guide/ 의 「지도 URL」 형식) */
 function mapSearchUrl(name){return 'https://map.kakao.com/link/search/'+encodeURIComponent(name)}
@@ -394,6 +412,7 @@ function routeWebUrl(from,to,mode){
  return mapSearchUrl(from+' '+to);
 }
 function coordFor(place){
+ if(Number.isFinite(place.lat)&&Number.isFinite(place.lng))return [place.lat,place.lng];
  if(PLACE_COORDS[place.name])return PLACE_COORDS[place.name];
  const c=GU_CENTER[place.area];
  if(!c)return null;
@@ -410,7 +429,7 @@ function mapNotice(title,body){$('map').innerHTML=`<div class="map-placeholder">
 function hasKakaoKey(){return !!KAKAO_JS_KEY&&KAKAO_JS_KEY!=='YOUR_KAKAO_JAVASCRIPT_KEY'}
 function checkKakaoPrereqs(){
  if(window.location.protocol==='file:'){
-  mapNotice('카카오맵은 http://localhost 에서 열어야 보여요','지금은 <code>file://</code> 로 열려 있어 카카오 지도를 표시할 수 없어요.<br>VS Code의 Live Server를 쓰거나 터미널에서 <code>python3 -m http.server 8000</code> 을 실행한 뒤 <code>http://localhost:8000/goodplace_starbucks_redesign_kakao.html</code> 로 열어 주세요.'+(hasKakaoKey()?'':'<br>그리고 스크립트 맨 위의 <code>KAKAO_JS_KEY</code> 에 카카오 JavaScript 키도 붙여넣어 주세요.'));
+  mapNotice('카카오맵은 http/https 주소에서 열어야 보여요','지금은 <code>file://</code> 로 열려 있어 카카오 지도를 표시할 수 없어요.<br>공개 주소 <a href="https://choeeunjin464-ui.github.io/goodplace/" target="_blank" rel="noopener"><b>https://choeeunjin464-ui.github.io/goodplace/</b></a> 로 열면 카카오 지도가 바로 보여요.<br>직접 띄울 때는 VS Code의 Live Server를 쓰거나 터미널에서 <code>python3 -m http.server 8000</code> 을 실행한 뒤 <code>http://localhost:8000/index.html</code> 로 열어 주세요.');
   return false;
  }
  if(!hasKakaoKey()){
@@ -440,13 +459,13 @@ function loadKakaoSdk(){
  const failMsg='인터넷 연결을 확인한 뒤 새로고침해 주세요. 지도 없이도 장소 추천과 카카오맵 링크는 그대로 사용할 수 있어요.';
  const script=document.createElement('script');
  script.async=true;
- script.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KAKAO_JS_KEY)}&autoload=false`;
+ script.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KAKAO_JS_KEY)}&autoload=false&libraries=services`;
  script.onload=()=>{
   if(!window.kakao?.maps){kakaoState='failed';mapNotice('카카오 지도를 불러오지 못했습니다',failMsg);return}
   const guard=setTimeout(()=>{if(!map){kakaoState='failed';mapNotice('카카오 지도를 불러오지 못했습니다','<code>KAKAO_JS_KEY</code> 가 올바른지, Kakao Developers &gt; 앱 설정 &gt; 플랫폼 &gt; Web 에 <code>http://localhost:8000</code> 같은 사이트 도메인이 등록되어 있는지 확인해 주세요.')}},8000);
   try{
    kakao.maps.load(()=>{
-    clearTimeout(guard);
+    clearTimeout(guard);kakaoReady=true;
     if(initMap()){kakaoState='ready';if(currentPlaces.length)showPlaces(currentPlaces)}
     else kakaoState='failed';
    });
@@ -518,37 +537,94 @@ function cardPhotoFallback(img){
  img.style.display='none';
  img.closest('.card-photo')?.classList.add('photo-off');
 }
-$('f').addEventListener('submit',e=>{
- e.preventDefault();
- const area=$('area').value,why=$('why').value,n=+$('num').value,age=+$('age').value;
- const curated=MAIN.includes(area);
- const picks=KIND.map((kind,i)=>{
-  const score=p=>(p[4].includes(why)?10:0)+(p[5]>=n?5:0)+(age<=20&&p[4].includes('friend')?1:0)+(age>=30&&p[4].includes('family')?1:0)-(last.includes(p[2])?3:0)+Math.random();
-  const candidates=P.filter(p=>p[0]===area&&p[1]===i);
-  if(curated&&candidates.length)return candidates.map(p=>[score(p),p]).sort((a,b)=>b[0]-a[0])[0][1];
-  return [area,i,`${area} ${kind}`,`${area} 지역에서 평점과 리뷰를 확인해 선택할 수 있는 장소입니다.`,'',8];
+/* 자치구(인기 동네 외) 추천: 카카오 장소 검색(category_group_code)으로 실제 장소를 찾고, 분류에 맞지 않는 곳(키즈카페 등)은 제외한다 */
+const EXCLUDE_PLACE=/(키즈|어린이|유아|베이비|아동|패밀리|슬라임|만화|피시방|피씨방|PC방|pc방|보드게임|방탈출|독서실|스터디\s*카페|코인노래|노래방|오락실|인형뽑기|장난감|왁뿌|어린이집|유치원|학원|키즈존|kids|kidz)/i;
+const PLACE_GROUPS=[
+ {kind:0,codes:['FD6'],ok:cat=>cat.includes('음식점')},
+ {kind:1,codes:['CE7'],ok:cat=>cat.includes('카페')},
+ {kind:2,codes:['AT4','CT1'],ok:cat=>true}
+];
+function placeAllowed(pl,g){
+ const cat=pl.category_name||'',nm=pl.place_name||'';
+ return g.codes.includes(pl.category_group_code)&&g.ok(cat)&&!EXCLUDE_PLACE.test(cat)&&!EXCLUDE_PLACE.test(nm);
+}
+function placeSearch(code,lat,lng,radius){
+ return new Promise(resolve=>{
+  try{
+   new kakao.maps.services.Places().categorySearch(code,(data,status)=>{
+    resolve(status===kakao.maps.services.Status.OK?data:[]);
+   },{location:new kakao.maps.LatLng(lat,lng),radius,sort:kakao.maps.services.SortBy.DISTANCE,page:1,size:15});
+  }catch(err){resolve([])}
  });
+}
+async function searchAreaPlaces(area){
+ for(let i=0;i<30&&kakaoState==='loading';i++)await new Promise(r=>setTimeout(r,100));
+ if(!kakaoReady||!window.kakao?.maps?.services)return null;
+ const c=GU_CENTER[area];if(!c)return null;
+ const used=new Set(last),picks=[];
+ for(const g of PLACE_GROUPS){
+  let found=null;
+  for(const radius of [2500,4000]){
+   for(const code of g.codes){
+    const data=await placeSearch(code,c[0],c[1],radius);
+    const ok=data.filter(pl=>placeAllowed(pl,g));
+    const inArea=ok.filter(pl=>((pl.address_name||'')+' '+(pl.road_address_name||'')).includes(area));
+    const pool=(inArea.length?inArea:ok).filter(pl=>!used.has(pl.place_name));
+    if(pool.length){found=pool[0];break}
+   }
+   if(found)break;
+  }
+  if(found){
+   used.add(found.place_name);
+   const nm=String(found.place_name).replace(/[<>&"']/g,' ').replace(/\s+/g,' ').trim();
+   const addr=found.road_address_name||found.address_name||'';
+   const desc=[found.category_name,addr].filter(Boolean).join(' · ');
+   picks.push([area,g.kind,nm,desc||'카카오 장소 검색 결과','',8,false,+found.y,+found.x]);
+  }
+ }
+ return picks.length?picks:null;
+}
+function renderPicks(area,picks){
  last=picks.map(p=>p[2]);
- currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1]}));
+ currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1],lat:p[7],lng:p[8]}));
  $('title').textContent=`${area}에서 만나는 좋은 시간`;
  $('resultMeta').textContent=`${$('age').selectedOptions[0].text} · ${$('num').selectedOptions[0].text} · ${$('why').selectedOptions[0].text} 기준 추천`;
  $('cards').innerHTML=picks.map(p=>{
   const q=encodeURIComponent(p[2]+' '+area+' 서울');
-  const ph=PHOTOS[p[2]]||CAT_PHOTO[p[1]];
-  return `<article class="card"><div class="card-top"></div><figure class="card-photo" data-kind="${KIND[p[1]]}"><img src="${ph[0]}" alt="${ph[2]}" data-fallback="${CAT_PHOTO[p[1]][0]}" onerror="cardPhotoFallback(this)"><figcaption>사진: ${ph[1]}</figcaption></figure><div class="card-body"><span class="kind">${KIND[p[1]]}</span><h3>${p[2]}</h3><p>${p[3]}</p>${p[5]<n?'<span class="capacity">인원이 많아요 · 좌석 사전 확인</span>':'<span class="capacity">선택한 모임에 어울리는 장소</span>'}<div class="card-actions"><a class="pill" href="${mapSearchUrl(p[2]+' '+area)}" target="_blank" rel="noopener">지도에서 보기 ↗</a><a class="pill light" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">사진 보기</a></div></div></article>`;
+  const ph=(p[6]===false?null:PHOTOS[p[2]])||CAT_PHOTO[p[1]];
+  return `<article class="card"><div class="card-top"></div><figure class="card-photo" data-kind="${KIND[p[1]]}"><img src="${ph[0]}" alt="${ph[2]}" data-fallback="${CAT_PHOTO[p[1]][0]}" onerror="cardPhotoFallback(this)"><figcaption>사진: ${ph[1]}</figcaption></figure><div class="card-body"><span class="kind">${KIND[p[1]]}</span><h3>${p[2]}</h3><p>${p[3]}</p>${p[5]<n?'<span class="capacity">인원이 많아요 · 좌석 사전 확인</span>':'<span class="capacity">선택한 모임에 어울리는 장소</span>'}<div class="card-actions"><button class="pill pick" type="button" aria-expanded="false">이 장소 선택</button><div class="pop" inert><button type="button" data-set="routeFrom">출발지로 정하기</button><button type="button" data-set="routeTo">도착지로 정하기</button></div><a class="pill" href="${mapSearchUrl(p[2]+' '+area)}" target="_blank" rel="noopener">지도에서 보기 ↗</a><a class="pill light" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">사진 보기</a></div></div></article>`;
  }).join('');
  setRouteOptions(currentPlaces);
  $('routeResult').innerHTML='<b>이동 경로 안내</b>출발지와 도착지를 선택하고 이동 수단을 고르세요.';
  $('results').scrollIntoView({behavior:'smooth'});
  showPlaces(currentPlaces);
+}
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const area=$('area').value,why=$('why').value,n=+$('num').value,age=+$('age').value;
+ if(MAIN.includes(area)){
+  const picks=KIND.map((kind,i)=>{
+   const score=p=>(p[4].includes(why)?10:0)+(p[5]>=n?5:0)+(age<=20&&p[4].includes('friend')?1:0)+(age>=30&&p[4].includes('family')?1:0)-(last.includes(p[2])?3:0)+Math.random();
+   const candidates=P.filter(p=>p[0]===area&&p[1]===i);
+   return candidates.length?candidates.map(p=>[score(p),p]).sort((a,b)=>b[0]-a[0])[0][1]:[area,i,`${area} ${kind}`,`${area} 지역에서 평점과 리뷰를 확인해 선택할 수 있는 장소입니다.`,'',8];
+  });
+  renderPicks(area,picks);
+  return;
+ }
+ $('title').textContent=`${area}에서 만나는 좋은 시간`;
+ $('resultMeta').textContent=`${area}의 음식점 · 카페 · 가볼 만한 곳을 찾고 있어요…`;
+ $('cards').innerHTML='';
+ const live=await searchAreaPlaces(area);
+ const picks=live||KIND.map((kind,i)=>[area,i,`${area} ${kind} 추천`,`${area} 지역에서 평점과 리뷰를 확인해 선택할 수 있는 장소입니다.`,'',8]);
+ renderPicks(area,picks);
 });
 const SPOTS=['경복궁','북촌한옥마을','서울숲','N서울타워','광장시장','청계천','동대문디자인플라자','별마당 도서관','석촌호수','익선동','망원시장','경의선숲길'];
 $('photos').innerHTML=SPOTS.map(t=>`<figure><a target="_blank" rel="noopener" href="${mapSearchUrl(t)}" data-t="${t}"></a><figcaption>${t}</figcaption></figure>`).join('');
-const HD={"경복궁": ["https://images.unsplash.com/photo-1638964663550-e2123ac8900b?fm=jpg&q=85&w=800&auto=format&fit=crop", "Daniel Bernard"], "북촌한옥마을": ["https://images.unsplash.com/photo-1770236597463-5d2c7081f09b?fm=jpg&q=85&w=800&auto=format&fit=crop", "Jean Carlo Emer"], "서울숲": ["https://images.unsplash.com/photo-1597891387547-99bb301e98ef?fm=jpg&q=85&w=800&auto=format&fit=crop", "Yonghyun Lee"], "N서울타워": ["https://images.unsplash.com/photo-1570191913384-7b4ff11716e7?fm=jpg&q=85&w=800&auto=format&fit=crop", "Robson Hatsukami Morgan"], "광장시장": ["https://images.unsplash.com/photo-1628532431030-3b6d433ed166?fm=jpg&q=85&w=800&auto=format&fit=crop", "Clement"], "청계천": ["https://images.unsplash.com/photo-1766662539161-2be9c2cdbdc1?fm=jpg&q=85&w=800&auto=format&fit=crop", "Jakub Tomasik"], "동대문디자인플라자": ["https://images.unsplash.com/photo-1746822708757-d3e855bc457d?fm=jpg&q=85&w=800&auto=format&fit=crop", "Rowoju"], "별마당 도서관": ["https://images.unsplash.com/photo-1761824197886-36ec97a975f0?fm=jpg&q=85&w=800&auto=format&fit=crop", "Greg Willson"]};
+const HD={"경복궁": ["https://images.unsplash.com/photo-1638964663550-e2123ac8900b?fm=jpg&q=85&w=800&auto=format&fit=crop", "Daniel Bernard, Unsplash"], "북촌한옥마을": ["https://images.unsplash.com/photo-1770236597463-5d2c7081f09b?fm=jpg&q=85&w=800&auto=format&fit=crop", "Jean Carlo Emer, Unsplash"], "서울숲": ["https://images.unsplash.com/photo-1597891387547-99bb301e98ef?fm=jpg&q=85&w=800&auto=format&fit=crop", "Yonghyun Lee, Unsplash"], "N서울타워": ["https://images.unsplash.com/photo-1570191913384-7b4ff11716e7?fm=jpg&q=85&w=800&auto=format&fit=crop", "Robson Hatsukami Morgan, Unsplash"], "광장시장": ["https://images.unsplash.com/photo-1628532431030-3b6d433ed166?fm=jpg&q=85&w=800&auto=format&fit=crop", "Clement, Unsplash"], "청계천": ["https://images.unsplash.com/photo-1766662539161-2be9c2cdbdc1?fm=jpg&q=85&w=800&auto=format&fit=crop", "Jakub Tomasik, Unsplash"], "동대문디자인플라자": ["https://images.unsplash.com/photo-1746822708757-d3e855bc457d?fm=jpg&q=85&w=800&auto=format&fit=crop", "Rowoju, Unsplash"], "별마당 도서관": ["https://images.unsplash.com/photo-1761824197886-36ec97a975f0?fm=jpg&q=85&w=800&auto=format&fit=crop", "Greg Willson, Unsplash"], "석촌호수": ["https://images.unsplash.com/photo-1777969664339-e60fb94a07a6?fm=jpg&q=85&w=800&h=580&auto=format&fit=crop&crop=bottom", "J.Hyun Park, Unsplash"], "익선동": ["https://english.seoul.go.kr/wp-content/uploads/2021/04/Ikseon-dong-in-Seoul-8.jpg", "서울특별시"]};
 document.querySelectorAll('[data-t]').forEach(a=>{
  const h=HD[a.dataset.t];if(!h)return;
  const i=new Image();i.src=h[0];i.alt=a.dataset.t;a.append(i);
- a.nextElementSibling.insertAdjacentHTML('beforeend',`<small>사진: ${h[1]}, Unsplash</small>`);
+ a.nextElementSibling.insertAdjacentHTML('beforeend',`<small>사진: ${h[1]}</small>`);
 });
 fetch('https://ko.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&pilimit=50&titles='+encodeURIComponent(SPOTS.join('|')))
 .then(r=>r.json()).then(({query:q})=>{
@@ -612,6 +688,28 @@ function onScroll(){
  says.forEach((t,i)=>t.classList.toggle('on',i===Math.round(p)));
 }
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+/* 추천 카드 선택 메뉴 */
+function openCard(card,instant){
+ document.querySelectorAll('#cards .card').forEach(c=>{
+  const on=c===card,pop=c.querySelector('.pop');
+  pop.classList.toggle('instant',!!instant);pop.inert=!on;
+  c.classList.toggle('open',on);c.querySelector('.pick').setAttribute('aria-expanded',on);
+ });
+}
+document.addEventListener('click',e=>{
+ const pick=e.target.closest('.pick'),set=e.target.closest('[data-set]');
+ if(pick){const c=pick.closest('.card');openCard(c.classList.contains('open')?null:c,e.detail===0)}
+ else if(set){
+  const name=set.closest('.card').querySelector('h3').textContent;
+  $(set.dataset.set).value=name;openCard(null);
+  toast(`${name}: ${set.textContent.replace('정하기','정했어요')}`);
+ }
+ else if(!e.target.closest('.pop'))openCard(null);
+});
+document.addEventListener('keydown',e=>{
+ const c=document.querySelector('.card.open');
+ if(e.key==='Escape'&&c){openCard(null,true);c.querySelector('.pick').focus()}
+});
 loadKakaoSdk();
 </script>
 </body>
