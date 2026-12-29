@@ -553,7 +553,7 @@ function placeSearch(code,lat,lng,radius){
   try{
    new kakao.maps.services.Places().categorySearch(code,(data,status)=>{
     resolve(status===kakao.maps.services.Status.OK?data:[]);
-   },{location:new kakao.maps.LatLng(lat,lng),radius,sort:kakao.maps.services.SortBy.DISTANCE,page:1,size:15});
+   },{location:new kakao.maps.LatLng(lat,lng),radius,sort:kakao.maps.services.SortBy.ACCURACY,page:1,size:15});
   }catch(err){resolve([])}
  });
 }
