@@ -529,41 +529,107 @@ function setRouteOptions(places){
 }
 /* ── Daum 이미지 검색으로 추천 장소의 실제 사진 불러오기 ─────────────────
    dapi.kakao.com은 Access-Control-Allow-Origin: * 로 CORS를 허용한다.
-   모든 카드가 렌더링될 때 검색어(지역 + 장소명)로 한 번 요청하고(PHOTO_CACHE로 중복 방지),
-   자치구 동적 검색 장소는 후보 image_url(최대 4개) → thumbnail_url 순서로,
+   모든 카드가 렌더링될 때 카테고리별 검색어(지역 + 장소명 + 음식/카페 인테리어/풍경)로
+   size=15 후보를 받아(PHOTO_CACHE로 중복 방지) 점수로 선별한다:
+   · 가로형 고화질(width≥600, height≥400, width>height, 16:10에 맞는 1.15~2.2 비율) 최우선
+   · 세로로 긴 메뉴판·전단지(height>width*1.15)와 작은 썸네일(width<400)은 후순위
+   · 2022년 이후 최신 사진, 티스토리·네이버블로그 등 리뷰 실사진 우대
+   카테고리 키워드 결과가 적으면 기본 검색어(지역+장소명)로 한 번 더 받아 합친다.
+   자치구 동적 검색 장소는 선별된 image_url(최대 4개) → thumbnail_url 순서로,
    고정 추천 장소는 검증된 공개 실사진(PHOTOS)을 먼저 시도한 뒤 Daum 결과로 대체한다.
    모두 실패하면 .photo-off로 표시한다. */
 const PHOTO_CACHE=new Map();
-function photoQuery(name,area){
- const a=String(area||'').replace(/[·•.]/g,' ').replace(/\s+/g,' ').trim();
- return (a?a+' ':'')+name;
+/* 카테고리(0 음식점 · 1 카페 · 2 가볼 만한 곳)별 검색 키워드 보강 */
+const PHOTO_KIND_WORD=['음식','카페 인테리어','풍경'];
+function photoArea(area){return String(area||'').replace(/[·•.]/g,' ').replace(/\s+/g,' ').trim()}
+function photoKindWord(kind){
+ if(typeof kind==='number')return PHOTO_KIND_WORD[kind]||'';
+ const i=KIND.indexOf(String(kind||''));
+ return i>=0?PHOTO_KIND_WORD[i]:'';
 }
-function fetchPlacePhoto(name,area){
- const query=photoQuery(name,area);
- if(PHOTO_CACHE.has(query))return PHOTO_CACHE.get(query);
- const req=fetch('https://dapi.kakao.com/v2/search/image?query='+encodeURIComponent(query)+'&size=8',{headers:{Authorization:'KakaoAK '+KAKAO_REST_KEY}})
+function photoQuery(name,area,kind){
+ const a=photoArea(area);
+ const base=(a?a+' ':'')+name;
+ const word=photoKindWord(kind);
+ return word?base+' '+word:base;
+}
+function searchDaumImage(query){
+ return fetch('https://dapi.kakao.com/v2/search/image?query='+encodeURIComponent(query)+'&size=15',{headers:{Authorization:'KakaoAK '+KAKAO_REST_KEY}})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-  .then(data=>{
-   const docs=Array.isArray(data?.documents)?data.documents:[];
-   const https=u=>/^https:\/\//i.test(String(u||''));
-   const big=d=>Number(d.width)>=300&&Number(d.height)>=200;
-   const ordered=docs.map((d,i)=>({d,i})).filter(x=>https(x.d.image_url))
-    .sort((a,b)=>((big(a.d)?0:1)-(big(b.d)?0:1))||(a.i-b.i));
-   const urls=[];
-   ordered.forEach(({d})=>{if(urls.length<4&&!urls.includes(d.image_url))urls.push(d.image_url)});
-   const thumb=(docs.find(d=>https(d.thumbnail_url))||{}).thumbnail_url||null;
-   if(thumb&&!urls.includes(thumb))urls.push(thumb);
-   return {urls};
-  })
-  .catch(()=>{PHOTO_CACHE.delete(query);return null});
+  .then(data=>Array.isArray(data?.documents)?data.documents:[]);
+}
+/* http 이미지는 https로 올려 시도(예: tong.visitkorea.or.kr) */
+function photoUrl(d){
+ const u=String(d?.image_url||'').trim();
+ if(/^https:\/\//i.test(u))return u;
+ if(/^http:\/\//i.test(u))return 'https://'+u.slice(7);
+ return '';
+}
+/* 화질·비율·최신성·출처 스코어 */
+function photoScore(d,i){
+ const w=Number(d.width)||0,h=Number(d.height)||0;
+ if(!w||!h)return -1e6;
+ const r=w/h;
+ let s=0;
+ /* 가로형 고화질 최우선 (카드 16:10 비율 가산) */
+ if(w>=600&&h>=400&&w>h)s+=40;
+ if(w>=1000&&h>=600)s+=12;else if(w>=800)s+=6;
+ if(r>=1.15&&r<=2.2)s+=25;else if(r>1&&r<1.15)s+=12;
+ /* 세로로 긴 메뉴판·전단지 후순위 */
+ if(h>w*1.15)s-=50;else if(h>w)s-=15;
+ /* 너무 작은 썸네일은 최후 폴백용 */
+ if(w<400||h<300)s-=90;
+ if(w<300||h<200)s-=220;
+ /* 최신 사진 우대 */
+ const t=Date.parse(d.datetime||'');
+ if(t){const y=new Date(t).getFullYear();if(y>=2025)s+=28;else if(y>=2024)s+=24;else if(y>=2022)s+=16;else if(y>=2020)s+=6;else if(y<2016)s-=14}
+ /* 실사용 리뷰 블로그 사진 우대, 기사·방송 사진은 소폭 감점 */
+ const site=String(d.display_sitename||'');
+ if(/티스토리|네이버\s*블로그|인스타그램|브런치/.test(site))s+=14;
+ else if(/뉴스|신문|일보|방송|저널|매거진/.test(site))s-=8;
+ const src=String(d.image_url||'');
+ if(/dthumb-phinf\.pstatic\.net|search\.pstatic\.net\/common/.test(src))s-=8;
+ /* 검색 관련도(앞 순위) 보너스 */
+ s+=Math.max(0,10-i);
+ return s;
+}
+function photoCandidates(docs){
+ const seen=new Set(),out=[];
+ docs.forEach((d,i)=>{
+  const url=photoUrl(d);
+  if(!url||seen.has(url))return;
+  seen.add(url);
+  out.push({url,s:photoScore(d,i),w:Number(d.width)||0,h:Number(d.height)||0,thumb:/^https:\/\//i.test(String(d.thumbnail_url||''))});
+ });
+ return out.sort((a,b)=>b.s-a.s);
+}
+function fetchPlacePhoto(name,area,kind){
+ const query=photoQuery(name,area,kind);
+ if(PHOTO_CACHE.has(query))return PHOTO_CACHE.get(query);
+ const req=searchDaumImage(query).then(async docs=>{
+  let all=docs.slice();
+  let cand=photoCandidates(all);
+  const wide=cand.filter(x=>x.w>=600&&x.h>=400&&x.w>x.h).length;
+  /* 카테고리 키워드 결과가 적거나 가로형 후보가 부족하면 기본 쿼리(지역+장소명)도 함께 본다 */
+  const a=photoArea(area),base=(a?a+' ':'')+name;
+  if(query!==base&&(docs.length<5||wide<3)){
+   const more=await searchDaumImage(base).catch(()=>[]);
+   all=all.concat(more);
+   cand=photoCandidates(all);
+  }
+  const urls=cand.slice(0,4).map(x=>x.url);
+  const thumb=(cand.find(x=>x.thumb)||{}).url;
+  if(thumb&&!urls.includes(thumb))urls.push(thumb);
+  return {urls};
+ }).catch(()=>{PHOTO_CACHE.delete(query);return null});
  PHOTO_CACHE.set(query,req);
  return req;
 }
-function setCardPhoto(fig,name,area){
+function setCardPhoto(fig,name,area,kind){
  const img=fig.querySelector('img'),cap=fig.querySelector('figcaption');
  const fixed=PHOTOS[name]||null;
  img.alt=fixed?fixed[2]:name+' 사진';
- const pending=fetchPlacePhoto(name,area);
+ const pending=fetchPlacePhoto(name,area,kind);
  const off=()=>{img.onload=img.onerror=null;img.style.display='none';fig.classList.add('photo-off')};
  const tryList=(list,done)=>{
   let i=0;
@@ -643,7 +709,7 @@ function renderPicks(area,picks){
   const q=encodeURIComponent(p[2]+' '+area+' 서울');
   return `<article class="card"><div class="card-top"></div><figure class="card-photo" data-kind="${KIND[p[1]]}"><img alt="" referrerpolicy="no-referrer"><figcaption>사진: Daum 이미지 검색</figcaption></figure><div class="card-body"><span class="kind">${KIND[p[1]]}</span><h3>${p[2]}</h3><p>${p[3]}</p>${p[5]<n?'<span class="capacity">인원이 많아요 · 좌석 사전 확인</span>':'<span class="capacity">선택한 모임에 어울리는 장소</span>'}<div class="card-actions"><button class="pill pick" type="button" aria-expanded="false">이 장소 선택</button><div class="pop" inert><button type="button" data-set="routeFrom">출발지로 정하기</button><button type="button" data-set="routeTo">도착지로 정하기</button></div><a class="pill" href="${mapSearchUrl(p[2]+' '+area)}" target="_blank" rel="noopener">지도에서 보기 ↗</a><a class="pill light" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">사진 보기</a></div></div></article>`;
  }).join('');
- $('cards').querySelectorAll('.card-photo').forEach((fig,i)=>setCardPhoto(fig,picks[i][2],area));
+ $('cards').querySelectorAll('.card-photo').forEach((fig,i)=>setCardPhoto(fig,picks[i][2],area,picks[i][1]));
  setRouteOptions(currentPlaces);
  $('routeResult').innerHTML='<b>이동 경로 안내</b>출발지와 도착지를 선택하고 이동 수단을 고르세요.';
  $('results').scrollIntoView({behavior:'smooth'});
