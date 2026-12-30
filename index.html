@@ -336,6 +336,37 @@ footer p{max-width:680px}
 #slideSource::before{content:"· "}
 #slideSource:hover{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.cover-picks{animation:none}}
+
+/* ── 카카오맵 마커 말풍선: 사진·별점·네이버/카카오 지도 바로가기 미니 카드 ── */
+.gp-bubble-wrap{position:relative;padding-bottom:40px;pointer-events:none}
+.gp-bubble-wrap::after{content:"";position:absolute;left:50%;bottom:34px;width:14px;height:14px;background:#fff;border-radius:2px;transform:translateX(-50%) rotate(45deg);box-shadow:4px 4px 10px rgba(30,57,50,.14);z-index:0;pointer-events:none}
+.gp-bubble{position:relative;z-index:1;width:252px;background:#fff;border-radius:18px;border:1px solid rgba(30,57,50,.08);box-shadow:0 16px 38px rgba(30,57,50,.24),0 3px 8px rgba(30,57,50,.1);overflow:hidden;font-family:Manrope,Pretendard,sans-serif;text-align:left;transform-origin:50% 100%;pointer-events:auto}
+@keyframes gpBubbleIn{from{opacity:0;transform:translateY(9px) scale(.86)}to{opacity:1;transform:none}}
+.gp-bubble-close{position:absolute;top:9px;right:9px;z-index:4;width:28px;height:28px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(12,27,24,.55);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.gp-bubble-close:hover{background:rgba(12,27,24,.8);transform:scale(1.07)}
+.gp-bubble-close:active{transform:scale(.9)}
+.gp-bubble-photo{position:relative;margin:0;height:112px;background:linear-gradient(135deg,#d4e9e2,#eef4f0);overflow:hidden}
+.gp-bubble-photo img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+.gp-bubble-photo img.on{opacity:1}
+.gp-bubble:hover .gp-bubble-photo img{transform:scale(1.045)}
+.gp-bubble-ph-kind{position:absolute;left:10px;top:10px;z-index:2;padding:4px 9px;border-radius:50px;background:rgba(12,27,24,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:10px;font-weight:800;letter-spacing:.02em;line-height:1.2}
+.gp-bubble-ph-empty{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;opacity:0;transition:opacity .25s ease}
+.gp-bubble-photo.photo-off{background:linear-gradient(135deg,#e6f0eb,#f6f2e8)}
+.gp-bubble-photo.photo-off .gp-bubble-ph-empty{opacity:1}
+.gp-bubble-body{padding:12px 13px 13px;display:flex;flex-direction:column;gap:7px}
+.gp-bubble-name{margin:0;font-size:17px;line-height:1.25;letter-spacing:-.04em;color:var(--deep);font-weight:800;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gp-bubble-rating{align-self:flex-start;display:inline-flex;align-items:baseline;gap:3px;padding:4px 9px;border-radius:9px;background:linear-gradient(135deg,#eef7f2,#fbf6e8);border:1px solid #e4e9d8;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.01em;white-space:nowrap}
+.gp-bubble-rating b{color:#b07a12;font-size:13px;font-weight:800;letter-spacing:-.02em}
+.gp-bubble-rating.none{background:#f3f4f0;border-color:#e5e6df;font-weight:700}
+.gp-bubble-actions{display:flex;gap:6px;margin-top:2px}
+.gp-bubble-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border-radius:50px;font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;text-decoration:none;transition:transform .22s cubic-bezier(.22,1,.36,1),filter .22s ease}
+.gp-bubble-btn.naver{flex:1 1 auto;background:#03c75a;color:#fff;box-shadow:0 6px 14px rgba(3,199,90,.28)}
+.gp-bubble-btn.naver:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.gp-bubble-btn.kakao{flex:0 0 auto;background:#fee500;color:#3b1d1e;box-shadow:0 6px 14px rgba(254,229,0,.3)}
+.gp-bubble-btn.kakao:hover{filter:brightness(.97);transform:translateY(-1px)}
+.gp-bubble-btn:active{transform:scale(.96)}
+@media(max-width:600px){.gp-bubble{width:228px}.gp-bubble-photo{height:98px}.gp-bubble-name{font-size:16px}.gp-bubble-btn{height:32px;padding:0 10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.gp-bubble{animation:none!important}}
 </style>
 </head>
 <body>
@@ -591,7 +622,7 @@ const $=id=>document.getElementById(id);
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const group=(t,a)=>`<optgroup label="${t}">${a.map(v=>`<option>${v}</option>`).join('')}</optgroup>`;
 $('area').innerHTML=group('인기 동네',MAIN)+group('서울 전체 자치구',GU);
-let last=[],map=null,markers=[],openInfo=null,routeLine=null,currentPlaces=[],placeCoords={},kakaoState='idle',kakaoReady=false;
+let last=[],map=null,markers=[],openBubble=null,bubbleStamp=0,routeLine=null,currentPlaces=[],placeCoords={},kakaoState='idle',kakaoReady=false;
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
 /* 카카오맵 공식 URL (https://apis.map.kakao.com/web/guide/ 의 「지도 URL」 형식) */
 function mapSearchUrl(name){return 'https://map.kakao.com/link/search/'+encodeURIComponent(name)}
@@ -637,6 +668,7 @@ function initMap(){
   $('map').innerHTML='';
   map=new kakao.maps.Map($('map'),{center:new kakao.maps.LatLng(37.5665,126.9780),level:6,scrollwheel:true});
   map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
+  kakao.maps.event.addListener(map,'click',()=>{if(Date.now()-bubbleStamp>150)closeBubble()});
   return true;
  }catch(err){
   map=null;
@@ -670,10 +702,91 @@ function loadKakaoSdk(){
  document.head.appendChild(script);
 }
 function clearOverlays(){
- if(openInfo){openInfo.close();openInfo=null}
+ closeBubble();
  markers.forEach(m=>m.setMap(null));
  markers=[];
  if(routeLine){routeLine.setMap(null);routeLine=null}
+}
+/* ── 카카오맵 마커 말풍선 카드: 사진·별점·네이버/카카오 지도 바로가기 ── */
+function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function naverMapUrl(p){
+ const area=String(p.area||'').replace(/[·•]/g,' ').trim();
+ return 'https://map.naver.com/p/search/'+encodeURIComponent([p.name,area].filter(Boolean).join(' '));
+}
+function bubbleRating(name){
+ const r=RATINGS[name];
+ if(r&&Number.isFinite(r.r))return {full:true,html:`<b>★ ${r.r.toFixed(1)}</b> · 후기 ${Number(r.n).toLocaleString()}개`,title:'카카오맵 공개 별점 (2026.12.30 확인)'};
+ if(FIXED_NAMES.has(name))return {full:false,html:'별점 미제공 · 인기·검증',title:'카카오맵에 공개된 별점을 확인할 수 없는 장소예요'};
+ return {full:false,html:'인기·정확도 상위',title:'카카오 Places API는 별점 숫자를 제공하지 않아요'};
+}
+function closeBubble(){
+ if(openBubble&&openBubble.overlay)openBubble.overlay.setMap(null);
+ openBubble=null;
+}
+/* 말풍선이 지도 위/옆으로 잘리면 보이도록 지도 중심을 부드럽게 이동 */
+function adjustMapForBubble(el){
+ if(!map||!el||!el.isConnected)return;
+ const mapEl=$('map'),mr=mapEl.getBoundingClientRect(),br=el.getBoundingClientRect();
+ if(!mr.width||!mr.height||!br.width)return;
+ const pad=10;let dx=0,dy=0;
+ if(br.top<mr.top+pad)dy=(mr.top+pad)-br.top;
+ else if(br.bottom>mr.bottom-pad)dy=-((br.bottom)-(mr.bottom-pad));
+ if(br.left<mr.left+pad)dx=(mr.left+pad)-br.left;
+ else if(br.right>mr.right-pad)dx=-((br.right)-(mr.right-pad));
+ if(!dx&&!dy)return;
+ try{
+  const proj=map.getProjection(),w=mapEl.clientWidth,h=mapEl.clientHeight;
+  const target=proj.coordsFromContainerPoint(new kakao.maps.Point(w/2-dx,h/2-dy));
+  map.panTo(target);
+ }catch(_){}
+}
+function fillBubblePhoto(fig,p){
+ const img=fig.querySelector('img');if(!img)return;
+ const off=()=>{img.onload=img.onerror=null;img.style.display='none';fig.classList.add('photo-off')};
+ const tryList=(list,done)=>{
+  let i=0;
+  (function step(){
+   if(!fig.isConnected)return;
+   if(i>=list.length){done();return}
+   const u=list[i++];
+   img.referrerPolicy='no-referrer';
+   img.onload=()=>{img.onload=img.onerror=null;img.classList.add('on')};
+   img.onerror=()=>{img.onload=img.onerror=null;step()};
+   img.src=u;
+  })();
+ };
+ const list=[];
+ /* 카드에 이미 떠 있는 실제 사진 URL을 먼저 재사용한다 */
+ const cardImg=$('cards').querySelector(`.card[data-slot="${p.idx}"] .card-photo img`);
+ if(cardImg&&cardImg.classList.contains('on')&&cardImg.currentSrc)list.push(cardImg.currentSrc);
+ const fixed=PHOTOS[p.name];
+ if(fixed&&fixed[0]&&!list.includes(fixed[0]))list.push(fixed[0]);
+ fetchPlacePhoto(p.name,p.area,p.idx).then(data=>{
+  if(!fig.isConnected)return;
+  ((data&&data.urls)||[]).forEach(u=>{if(!list.includes(u))list.push(u)});
+  tryList(list,off);
+ }).catch(()=>tryList(list,off));
+}
+function openPlaceBubble(p,pos){
+ closeBubble();
+ const r=bubbleRating(p.name),kind=escHtml(p.kind),name=escHtml(p.name);
+ const wrap=document.createElement('div');
+ wrap.className='gp-bubble-wrap';
+ wrap.innerHTML=`<div class="gp-bubble" role="dialog" aria-label="${name} 정보">`+
+  `<button type="button" class="gp-bubble-close" aria-label="말풍선 닫기"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`+
+  `<figure class="gp-bubble-photo" data-kind="${kind}"><img alt="${name} 사진" referrerpolicy="no-referrer"><span class="gp-bubble-ph-kind">${kind}</span><span class="gp-bubble-ph-empty" aria-hidden="true">${kind}</span></figure>`+
+  `<div class="gp-bubble-body"><h4 class="gp-bubble-name">${name}</h4>`+
+  `<span class="gp-bubble-rating${r.full?'':' none'}" title="${escHtml(r.title)}">${r.html}</span>`+
+  `<div class="gp-bubble-actions"><a class="gp-bubble-btn naver" href="${escHtml(naverMapUrl(p))}" target="_blank" rel="noopener">네이버 지도로 보기</a>`+
+  `<a class="gp-bubble-btn kakao" href="${escHtml(p.url||mapSearchUrl(p.name+(p.area?' '+p.area:'')))}" target="_blank" rel="noopener">카카오맵</a></div></div></div>`;
+ wrap.querySelector('.gp-bubble-close').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeBubble()});
+ fillBubblePhoto(wrap.querySelector('.gp-bubble-photo'),p);
+ const overlay=new kakao.maps.CustomOverlay({position:pos,content:wrap,xAnchor:.5,yAnchor:1,clickable:true,zIndex:10});
+ overlay.setMap(map);
+ bubbleStamp=Date.now();
+ openBubble={overlay,place:p,el:wrap};
+ if(!reduceMotion.matches){const card=wrap.querySelector('.gp-bubble');if(card)card.style.animation='gpBubbleIn .34s cubic-bezier(.22,1,.36,1) both'}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(openBubble&&openBubble.el===wrap)adjustMapForBubble(wrap)}));
 }
 function showPlaces(places){
  placeCoords={};
@@ -685,11 +798,9 @@ function showPlaces(places){
   const c=coordFor(p);if(!c)return;
   const pos=new kakao.maps.LatLng(c[0],c[1]);
   const marker=new kakao.maps.Marker({position:pos,map,title:p.name});
-  const info=new kakao.maps.InfoWindow({content:`<div style="padding:10px 13px;font-size:13px;line-height:1.5;white-space:nowrap"><b>${p.name}</b><br>${p.kind}</div>`});
   kakao.maps.event.addListener(marker,'click',()=>{
-   if(openInfo===info){info.close();openInfo=null;return}
-   if(openInfo)openInfo.close();
-   info.open(map,marker);openInfo=info;
+   if(openBubble&&openBubble.place===p){closeBubble();return}
+   openPlaceBubble(p,pos);
   });
   markers.push(marker);
   const tag=document.createElement('div');
@@ -895,7 +1006,7 @@ async function searchAreaPlaces(area){
    const nm=String(found.place_name).replace(/[<>&"']/g,' ').replace(/\s+/g,' ').trim();
    const addr=found.road_address_name||found.address_name||'';
    const desc=[found.category_name,addr].filter(Boolean).join(' · ');
-   picks.push([area,g.kind,nm,desc||'카카오 장소 검색 결과','',8,false,+found.y,+found.x]);
+   picks.push([area,g.kind,nm,desc||'카카오 장소 검색 결과','',8,false,+found.y,+found.x,found.place_url||'']);
   }
  }
  return picks.length?picks:null;
@@ -935,7 +1046,7 @@ async function searchCuisinePlace(area,cuisine){
    const nm=String(f.place_name).replace(/[<>&"']/g,' ').replace(/\s+/g,' ').trim();
    const addr=f.road_address_name||f.address_name||'';
    const desc=[f.category_name,addr].filter(Boolean).join(' · ');
-   return {place:[area,0,nm,desc||'카카오 장소 검색 결과','',8,false,+f.y,+f.x],radius,count:pool.length};
+   return {place:[area,0,nm,desc||'카카오 장소 검색 결과','',8,false,+f.y,+f.x,f.place_url||''],radius,count:pool.length};
   }
  }
  return {error:'none'};
@@ -1044,7 +1155,7 @@ function applyCuisinePick(pick,chip){
  const links=card.querySelectorAll('.card-actions > a');
  if(links[0])links[0].href=mapSearchUrl(pick[2]+' '+pick[0]);
  if(links[1])links[1].href='https://www.google.com/search?tbm=isch&q='+q;
- if(currentPlaces[0])currentPlaces[0]={name:pick[2],area:pick[0],kind:KIND[0],idx:0,lat:pick[7],lng:pick[8]};
+ if(currentPlaces[0])currentPlaces[0]={name:pick[2],area:pick[0],kind:KIND[0],idx:0,lat:pick[7],lng:pick[8],url:pick[9]||mapSearchUrl(pick[2]+' '+pick[0])};
  if(last.length)last[0]=pick[2];
  const from=$('routeFrom').value,to=$('routeTo').value,mapName=v=>v===old?pick[2]:v;
  setRouteOptions(currentPlaces,mapName(from),mapName(to));
@@ -1091,7 +1202,7 @@ function renderPicks(area,picks,opts={}){
  const n=+$('num').value;
  currentArea=area;restDefault=picks.find(p=>p[1]===0)||null;restCuisine='전체';restTarget='전체';cuisineRun++;
  last=opts.initial?[]:picks.map(p=>p[2]);
- currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1],lat:p[7],lng:p[8]}));
+ currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1],lat:p[7],lng:p[8],url:p[9]||mapSearchUrl(p[2]+' '+p[0])}));
  $('title').textContent=`${area}에서 만나는 좋은 시간`;
  $('resultMeta').textContent=`${$('age').selectedOptions[0].text} · ${$('num').selectedOptions[0].text} · ${$('why').selectedOptions[0].text} 기준 추천 · 인기·검증 장소 우선 (별점은 카드에 표시)`;
  $('cards').innerHTML=picks.map(p=>{
@@ -1348,6 +1459,7 @@ document.addEventListener('click',e=>{
  else if(!e.target.closest('.pop'))openCard(null);
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&openBubble){closeBubble();return}
  const c=document.querySelector('.card.open');
  if(e.key==='Escape'&&c){openCard(null,true);c.querySelector('.pick').focus()}
 });
