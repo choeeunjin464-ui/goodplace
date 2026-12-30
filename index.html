@@ -1712,12 +1712,13 @@ async function copyShareText(text,btn,okMsg){
 }
 let kakaoSharePromise=null;
 function loadKakaoShare(){
- if(window.Kakao?.Share)return Promise.resolve(true);
+ /* Kakao JS SDK 1.44는 init() 뒤에 Share 같은 모듈이 붙는다 */
+ if(window.Kakao?.init)return Promise.resolve(true);
  if(kakaoSharePromise)return kakaoSharePromise;
  kakaoSharePromise=new Promise(resolve=>{
   const s=document.createElement('script');s.async=true;s.src='https://developers.kakao.com/sdk/js/kakao.min.js';
   const timer=setTimeout(()=>resolve(false),6000);
-  s.onload=()=>{clearTimeout(timer);resolve(!!window.Kakao?.Share)};
+  s.onload=()=>{clearTimeout(timer);resolve(!!window.Kakao?.init)};
   s.onerror=()=>{clearTimeout(timer);resolve(false)};
   document.head.appendChild(s);
  });
@@ -1729,6 +1730,7 @@ async function shareToKakao(){
  if(ok){
   try{
    if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_JS_KEY);
+   if(!window.Kakao.Share)throw new Error('Kakao.Share unavailable');
    window.Kakao.Share.sendDefault({
     objectType:'text',
     text:shareTitle()+'\n'+shareShortText(),
