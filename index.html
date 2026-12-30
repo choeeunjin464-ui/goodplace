@@ -76,6 +76,8 @@ h1 em{font-style:normal;color:var(--accent)}
 .rating span{font-weight:700;color:var(--muted)}
 .rating.none{background:#f3f4f0;border-color:#e5e6df;font-weight:700}
 .rating.none b{display:none}
+.rating.rev{background:linear-gradient(135deg,#eaf5ef,#f6f8ee);border-color:#d7e6da}
+.rating.rev span{color:var(--deep)}
 .section-head{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:22px}
 .section-head h2{font-size:clamp(28px,4vw,42px);line-height:1.2;letter-spacing:-.055em;color:var(--deep)}
 .section-head p{color:var(--muted);font-size:14px}
@@ -153,7 +155,7 @@ footer p{max-width:680px}
 @media(max-width:600px){.wrap{width:min(100% - 32px,1240px)}nav{height:64px}.nav-right>a:first-child{display:none}.hero{grid-template-columns:1fr;padding:36px 0 28px}.hero-visual,.hero-visual img{min-height:280px}.hero-copy>p{font-size:15px}.photo-strip{margin-bottom:36px}.finder{border-radius:20px}.finder-top{display:block}.finder-grid{grid-template-columns:1fr 1fr;gap:14px}.finder-actions .pill{width:100%}.cards{grid-template-columns:1fr}.card h3{font-size:23px}#results{padding:56px 0 44px}.map-section{padding:52px 0}#map{height:350px}.design-grid{grid-template-columns:1fr 1fr}.design-tile{padding:15px}.footer-inner{display:block}.footer-inner p{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.drag-tip .dot{animation:none!important}}
 @media(max-width:600px){.line{grid-template-columns:repeat(4,1fr);row-gap:28px}.line::before{display:none}.station{font-size:12px}.drag-tip{right:4px;top:-18px;font-size:11px;padding:7px 12px 7px 9px}}
-/* 카카오맵 공개 실측 별점·후기 (출처 표기용) */
+/* 카카오맵 공개 리뷰·별점 (출처 표기용) */
 #map{position:relative;z-index:0}
 .map-placeholder span{display:block;max-width:520px;margin:0 auto;line-height:1.75}
 .map-placeholder code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--deep);word-break:break-all}
@@ -285,6 +287,7 @@ footer p{max-width:680px}
 .cover-pick .cp-desc{display:block;font-size:12px;color:#c2d8cf;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cover-pick .cp-star{display:inline-flex;align-items:center;gap:4px;padding:6px 9px;border-radius:12px;background:rgba(255,214,122,.13);border:1px solid rgba(255,214,122,.28);color:#ffdc8f;font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cover-pick .cp-star.none{color:#bcd3ca;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);font-size:11px;font-weight:700}
+.cover-pick .cp-star.rev{color:#d4e9e2;background:rgba(212,233,226,.12);border-color:rgba(212,233,226,.24);font-size:11px;font-weight:800}
 
 /* 드래그 해보기 배지: 왼쪽 위 빈 공간으로, 더 크고 또렷하게 */
 .drag-tip{left:0;right:auto;top:-48px;gap:12px;padding:12px 22px 12px 16px;font-size:18px;letter-spacing:-.02em;line-height:1;box-shadow:0 16px 34px rgba(30,57,50,.32),inset 0 0 0 1px rgba(212,233,226,.14);transform-origin:26px 100%;animation:tipPop .7s cubic-bezier(.22,1,.36,1) both,tipBob 2.6s cubic-bezier(.45,0,.55,1) .7s infinite;transition:opacity .45s ease,scale .45s cubic-bezier(.22,1,.36,1)}
@@ -376,6 +379,50 @@ footer p{max-width:680px}
 .gp-bubble-btn:active{transform:scale(.96)}
 @media(max-width:600px){.gp-bubble{width:228px}.gp-bubble-photo{height:98px}.gp-bubble-name{font-size:16px}.gp-bubble-btn{height:32px;padding:0 10px;font-size:11px}.gp-marker-name{font-size:11px;padding:5px 8px}.gp-marker-pin{width:30px;height:30px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.gp-bubble{animation:none!important}}
+/* ── 친구 초대 · 3곳 한 번에 공유 ── */
+.share-section{padding:78px 0 86px}
+.share-card{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:26px;padding:clamp(22px,4vw,42px);border-radius:30px;background:radial-gradient(120% 140% at 8% 0%,#2b5148 0%,#1e3932 46%,#12261f 100%);color:#fff;box-shadow:0 26px 60px rgba(30,57,50,.24)}
+.share-card::before{content:"";position:absolute;right:-90px;top:-110px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#3fc48a55,transparent 65%);pointer-events:none}
+.share-card::after{content:"";position:absolute;left:-70px;bottom:-120px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#d8c39a33,transparent 65%);pointer-events:none}
+.share-preview,.share-actions{position:relative;z-index:1;min-width:0}
+.share-card h2{font-size:clamp(28px,3.6vw,42px);line-height:1.16;letter-spacing:-.055em;margin:10px 0}
+.share-card h2 span{color:#a9e0c6}
+.share-lead{font-size:13.5px;color:#c6d9d1;max-width:430px}
+.share-lead b{color:#fff}
+.share-course{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:9px}
+.share-course li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:11px 14px 11px 11px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);transition:transform .35s cubic-bezier(.22,1,.36,1),background .3s ease}
+.share-course li:hover{background:rgba(255,255,255,.12);transform:translateX(4px)}
+.share-course .sc-num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#00754a,#3fc48a);color:#fff;font-size:13px;font-weight:800;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.share-course .sc-body{min-width:0;display:grid;gap:1px}
+.share-course .sc-kind{font-size:10px;font-weight:800;letter-spacing:.12em;color:#8fcdb4;text-transform:uppercase}
+.share-course .sc-name{font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share-course .sc-desc{font-size:12px;color:#c2d8cf;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share-course .sc-link{justify-self:start;margin-top:5px;font-size:11.5px;font-weight:800;color:#d4e9e2;text-decoration:underline;text-underline-offset:2px;transition:color .2s}
+.share-course .sc-link:hover{color:#fff}
+.share-actions{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:24px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.share-link-box label{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:#a9d7c5;text-transform:uppercase;margin-bottom:7px}
+.share-url-row{display:flex;gap:8px;align-items:stretch}
+#shareUrl{flex:1;min-width:0;border:1px solid rgba(255,255,255,.18);background:rgba(8,24,20,.55);color:#e8f3ee;border-radius:14px;padding:12px 14px;font:600 13px Manrope,Pretendard,sans-serif;letter-spacing:-.01em;text-overflow:ellipsis}
+#shareUrl:focus{outline:2px solid #3fc48a;outline-offset:2px}
+.share-url-row .pill{flex:none;padding:12px 18px;font-size:13px;background:#d4e9e2;color:var(--deep)}
+.share-url-row .pill:hover{background:#fff}
+.pill.copied{background:#3fc48a!important;color:#0b241c!important}
+.share-course-copy{align-self:flex-start;background:#fff;color:var(--deep);padding:12px 20px;font-size:13px}
+.share-course-copy:hover{background:var(--mint)}
+.share-sns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share-sns-btn{display:inline-flex;align-items:center;justify-content:center;height:46px;border-radius:14px;border:1px solid transparent;font:800 13px Manrope,Pretendard,sans-serif;letter-spacing:-.02em;text-decoration:none;cursor:pointer;transition:transform .22s cubic-bezier(.22,1,.36,1),filter .2s ease,box-shadow .25s ease}
+.share-sns-btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.share-sns-btn:active{transform:scale(.955)}
+.share-sns-btn.kakao{background:#fee500;color:#191600;box-shadow:0 8px 18px rgba(254,229,0,.18)}
+.share-sns-btn.device{background:#d4e9e2;color:var(--deep)}
+.share-sns-btn.x{background:#101214;color:#fff;border-color:rgba(255,255,255,.16)}
+.share-sns-btn.naver{background:#03c75a;color:#fff;box-shadow:0 8px 18px rgba(3,199,90,.22)}
+.share-hint{font-size:11.5px;color:#a9c4ba;line-height:1.55}
+.share-hint b{color:#d4e9e2}
+.share-status{min-height:18px;font-size:12px;font-weight:700;color:#a9e0c6}
+.share-status.err{color:#ffb4a8}
+@media(max-width:900px){.share-card{grid-template-columns:1fr}}
+@media(max-width:600px){.share-section{padding:56px 0 64px}.share-card{border-radius:24px;padding:20px 16px}.share-url-row{flex-direction:column}#shareUrl{width:100%}.share-url-row .pill{width:100%}}
 </style>
 </head>
 <body>
@@ -387,7 +434,7 @@ footer p{max-width:680px}
  <div class="nav-right"><a href="#results">추천 장소</a><a href="#map-section">지도·이동</a><a class="pill" href="#finder">장소 찾기</a>
   <div class="profile">
    <button class="avatar" id="profileBtn" type="button" aria-label="프로필 메뉴" aria-expanded="false" aria-controls="profileMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button>
-   <div class="menu" id="profileMenu"><a href="#about">우리 소개</a><a href="#finder">장소 찾기</a><a href="#results">추천 장소</a><a href="#map-section">지도·이동</a><a href="#photos">서울 사진</a></div>
+   <div class="menu" id="profileMenu"><a href="#about">우리 소개</a><a href="#finder">장소 찾기</a><a href="#results">추천 장소</a><a href="#map-section">지도·이동</a><a href="#photos">서울 사진</a><a href="#share">친구 초대</a></div>
   </div></div>
 </nav>
 <div class="cover-body wrap"><div class="cover-grid">
@@ -433,7 +480,7 @@ footer p{max-width:680px}
  </section>
 </header>
 <section id="results" class="wrap" aria-live="polite">
- <div class="section-head"><div><div class="eyebrow">YOUR MEETING COURSE</div><h2 id="title">다음 만남을 계획해 보세요</h2><p class="result-meta" id="resultMeta">조건을 선택하면 음식점 · 카페 · 가볼 만한 곳을 추천합니다.</p><p class="result-meta rating-note" id="ratingNote">고정 추천 장소의 별점은 카카오맵에 공개된 실제 별점(2026-12-30 확인)을 출처와 함께 표시해요. 지역을 새로 검색해 불러오는 장소는 카카오 Places API가 별점 숫자를 제공하지 않아 ‘평점 미제공’으로 표시하며, 별점 숫자를 임의로 만들지 않아요.</p></div></div>
+ <div class="section-head"><div><div class="eyebrow">YOUR MEETING COURSE</div><h2 id="title">다음 만남을 계획해 보세요</h2><p class="result-meta" id="resultMeta">조건을 선택하면 음식점 · 카페 · 가볼 만한 곳을 추천합니다.</p><p class="result-meta rating-note" id="ratingNote">고정 추천 장소의 별점·리뷰는 네이버 지도(플레이스)에 공개된 실제 값(2026-12-30 확인)을 출처와 함께 표시해요. 네이버가 별점 숫자를 표시하지 않는 곳은 방문자·블로그 리뷰 수만 보여주고, 지역을 새로 검색해 불러오는 장소는 카카오 Places API가 별점 숫자를 제공하지 않아 ‘인기·정확도 상위’로 표시하며, 어떤 숫자도 임의로 만들지 않아요.</p></div></div>
  <div class="cards" id="cards"></div>
 </section>
 
@@ -453,7 +500,7 @@ footer p{max-width:680px}
      <button type="button" data-mode="car">자동차</button>
     </div>
     <div class="route-result" id="routeResult"><b>이동 경로 안내</b>추천 장소를 받은 뒤 출발지와 도착지를 선택하세요.</div>
-    <p class="map-footnote">※ 지도는 네이버 지도(Naver Maps API v3)로 표시되고, 장소 검색과 사진은 카카오 Places 검색·Daum 이미지 검색으로 불러옵니다. 지도가 연결되지 않았을 때는 지도 자리에 안내가 보이고, 장소 추천과 네이버 지도 길찾기 링크는 그대로 사용할 수 있어요. 지도 위 초록 점선은 두 장소를 이은 직선 경로이고, 실제 도보·대중교통·자동차 경로와 소요시간은 새 창에서 열리는 네이버 지도에서 확인할 수 있어요.</p>
+    <p class="map-footnote">※ 지도는 네이버 지도(Naver Maps API v3)로 표시되고, 장소 검색과 사진은 카카오 Places 검색·Daum 이미지 검색으로 불러옵니다. 별점·리뷰 수는 네이버 지도 공개 리뷰/별점(2026-12-30 확인) 기준이고, 별점을 표시하지 않는 장소는 방문자·블로그 리뷰 수만 보여줍니다. 지도가 연결되지 않았을 때는 지도 자리에 안내가 보이고, 장소 추천과 네이버 지도 길찾기 링크는 그대로 사용할 수 있어요. 지도 위 초록 점선은 두 장소를 이은 직선 경로이고, 실제 도보·대중교통·자동차 경로와 소요시간은 새 창에서 열리는 네이버 지도에서 확인할 수 있어요.</p>
    </aside>
   </div>
  </div>
@@ -470,7 +517,35 @@ footer p{max-width:680px}
  </div>
 </section>
 </main>
-<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 네이버 지도에서 확인해 주세요. 추천 카드의 사진은 고정 추천 장소의 경우 한국관광공사·대한민국 구석구석, 위키미디어 공용(CC BY-SA 4.0, 저작자·출처 표시), 서울관광재단 visitseoul, 서울특별시, 각 매장 공식 홈페이지·공개 블로그의 사진을 출처 표시와 함께 사용하고(한국관광공사 사진은 공공누리 제1유형(출처표시)에 따라 이용), 자치구 추천 장소는 Daum 이미지 검색으로 실제 장소 사진을 불러옵니다(저작권은 원저작자에게 있습니다). 별점은 카카오맵 공개 별점(2026-12-30 확인)입니다. 상단 배경과 소개 사진은 Unsplash입니다.</p></div></footer>
+<section class="wrap share-section" id="share" aria-labelledby="shareTitle">
+ <div class="share-card">
+  <div class="share-preview">
+   <div class="eyebrow" style="color:#a9d7c5">INVITE &amp; SHARE</div>
+   <h2 id="shareTitle">친구 초대 · <span>3곳 한 번에 공유</span></h2>
+   <p class="share-lead">지금 추천된 코스를 그대로 보내고, 링크를 연 친구는 <b id="shareAreaName">성수</b> 추천을 바로 볼 수 있어요.</p>
+   <ol class="share-course" id="shareCourse" aria-live="polite"></ol>
+  </div>
+  <div class="share-actions">
+   <div class="share-link-box">
+    <label for="shareUrl">공유 링크</label>
+    <div class="share-url-row">
+     <input id="shareUrl" type="text" readonly value="" spellcheck="false" autocomplete="off" aria-label="공유 링크">
+     <button type="button" class="pill share-copy" id="shareCopyBtn">링크 복사</button>
+    </div>
+   </div>
+   <button type="button" class="pill share-course-copy" id="shareCourseBtn">3곳 코스 한 번에 복사</button>
+   <div class="share-sns" role="group" aria-label="SNS 공유">
+    <button type="button" class="share-sns-btn kakao" id="shareKakaoBtn">카카오톡 공유</button>
+    <button type="button" class="share-sns-btn device" id="shareDeviceBtn">기기 공유 / SNS</button>
+    <a class="share-sns-btn x" id="shareXBtn" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener">X(트위터) 공유</a>
+    <a class="share-sns-btn naver" id="shareNaverBtn" href="https://share.naver.com/web/shareView" target="_blank" rel="noopener">네이버 블로그·밴드</a>
+   </div>
+   <p class="share-hint">인스타그램 DM·스토리는 웹에서 바로 보낼 수 없어요. <b>링크 복사</b> 후 붙여넣어 공유해 주세요.</p>
+   <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
+<footer><div class="wrap footer-inner"><b>goodplace</b><p>장소 추천은 예시 데이터 기반입니다. 영업 여부, 주소, 좌석, 실제 이동 시간은 방문 전 네이버 지도에서 확인해 주세요. 추천 카드의 사진은 고정 추천 장소의 경우 한국관광공사·대한민국 구석구석, 위키미디어 공용(CC BY-SA 4.0, 저작자·출처 표시), 서울관광재단 visitseoul, 서울특별시, 각 매장 공식 홈페이지·공개 블로그의 사진을 출처 표시와 함께 사용하고(한국관광공사 사진은 공공누리 제1유형(출처표시)에 따라 이용), 자치구 추천 장소는 Daum 이미지 검색으로 실제 장소 사진을 불러옵니다(저작권은 원저작자에게 있습니다). 별점·리뷰 수는 네이버 지도 공개 리뷰/별점(2026-12-30 확인)입니다. 상단 배경과 소개 사진은 Unsplash입니다.</p></div></footer>
 <div class="toast" id="toast"></div>
 <script>
 /* ──────────────────────────────────────────────────────────────
@@ -487,7 +562,7 @@ const NAVER_MAP_CLIENT_ID = "9se9x2zb28"; /* 네이버 클라우드 콘솔 > App
 const NAVER_PROXY=''; /* 예: https://goodplace-photo.내계정.workers.dev */
 const PHOTO_CREDIT=NAVER_PROXY?'사진: 네이버 이미지 검색':'사진: Daum 이미지 검색';
 const KAKAO_REST_KEY = "c292a75826c69d94f7736bbcbf48d9f2";
-/* 고정 추천 24곳: 공개 평가·인지도 4.0 이상 수준의 인기·검증 장소로 큐레이션했다.
+/* 고정 추천 30곳: 공개 평가·인지도 4.0 이상 수준의 인기·검증 장소로 큐레이션했다.
    카카오 Places API 응답에는 별점 숫자 필드가 없어, 별점 숫자를 지어내지 않고 이 목록을 그대로 신뢰 기준으로 쓴다. */
 const P=[
 ['성수',0,'난포','제철 재료를 쓰는 한식','date friend',4],
@@ -523,32 +598,38 @@ P.push(
 ['서촌',1,'대오서점','1951년 헌책방을 그대로 이어온 한옥 북카페','date friend',2],
 ['서촌',2,'통인시장','엽전 도시락으로 골라 먹는 서촌 전통시장','date friend family',8]);
 const MAIN=['성수','을지로','합정','연남','안국·익선','해방촌','서촌'];
-/* 카카오맵에 공개된 실제 별점과 후기 수 (2026-12-30 카카오맵 장소 페이지에서 직접 확인).
-   매장주 요청으로 후기가 미제공인 곳·페이지를 확인할 수 없는 곳은 넣지 않는다(임의 숫자 금지). */
+/* 네이버 지도(플레이스) 공개 리뷰·별점 (2026-12-30 네이버 지도/플레이스 장소 페이지에서 직접 확인).
+   vr=방문자 리뷰 수, br=블로그 리뷰 수, r=네이버가 실제로 별점 숫자를 표시하는 곳만.
+   별점을 숨긴 곳은 r을 넣지 않고, 페이지를 확인할 수 없는 곳(툭툭누들타이·혜민당)은 미제공으로 둔다(임의 숫자 금지). */
 const RATINGS={
-'소문난성수감자탕':{r:2.9,n:1143},
-'대림창고':{r:3.0,n:353},
-'서울숲':{r:4.6,n:601},
-'디뮤지엄':{r:3.8,n:74},
-'토속촌삼계탕':{r:3.6,n:722},
-'블루보틀 삼청':{r:3.5,n:277},
-'국립현대미술관 서울':{r:4.5,n:346},
-'북촌한옥마을':{r:4.3,n:236},
-'테일러커피 연남':{r:4.0,n:169},
-'경의선숲길 연남':{r:5.0,n:8},
-'옥동식':{r:3.8,n:602},
-'망원시장':{r:4.1,n:266},
-'우래옥':{r:4.1,n:1735},
-'양미옥':{r:4.3,n:87},
-'커피한약방':{r:4.0,n:385},
-'청계천':{r:4.6,n:270},
-'세운상가':{r:4.0,n:55},
-'해방식당':{r:4.0,n:243},
-'카페 타자기':{r:3.9,n:63},
-'신흥시장':{r:4.4,n:76},
-'체부동잔치집':{r:3.6,n:368},
-'대오서점':{r:2.9,n:40},
-'통인시장':{r:2.9,n:155}};
+'난포':{vr:6376,br:5731},
+'소문난성수감자탕':{vr:13367,br:8891},
+'어니언 성수':{vr:4740,br:5865},
+'대림창고':{r:4.34,vr:3988,br:4333},
+'서울숲':{r:4.5,vr:1190,br:35669},
+'디뮤지엄':{r:4.44,vr:3730,br:11578},
+'토속촌삼계탕':{r:4.33,vr:9470,br:5706},
+'익선동 한옥거리 맛집':{vr:56,br:4523},
+'어니언 안국':{vr:10096,br:4546},
+'블루보틀 삼청':{vr:1629,br:908},
+'국립현대미술관 서울':{r:4.57,vr:5543,br:36016},
+'북촌한옥마을':{r:4.29,vr:1054,br:8256},
+'옥동식':{vr:2682,br:3944},
+'앤트러사이트 합정':{vr:3439,br:2377},
+'테일러커피 연남':{r:4.51,vr:1539,br:1379},
+'경의선숲길 연남':{r:4.68,vr:217,br:5322},
+'망원시장':{r:4.26,vr:1248,br:7455},
+'우래옥':{vr:10348,br:10568},
+'양미옥':{vr:722,br:366},
+'커피한약방':{r:4.42,vr:4564,br:3943},
+'청계천':{r:4.86,vr:849,br:8322},
+'세운상가':{vr:169,br:2582},
+'해방식당':{r:4.64,vr:1712,br:1595},
+'카페 타자기':{vr:488,br:804},
+'신흥시장':{r:4.36,vr:51,br:2369},
+'체부동잔치집':{r:4.36,vr:4265,br:2935},
+'대오서점':{vr:259,br:696},
+'통인시장':{vr:695,br:4164}};
 const FIXED_NAMES=new Set(P.map(p=>p[2]));
 const GU='강남 강동 강북 강서 관악 광진 구로 금천 노원 도봉 동대문 동작 마포 서대문 서초 성동 성북 송파 양천 영등포 용산 은평 종로 중 중랑'.split(' ').map(g=>g+'구');
 const KIND=['음식점','카페','가볼 만한 곳'];
@@ -740,9 +821,10 @@ function naverMapUrl(p){
  return 'https://map.naver.com/p/search/'+encodeURIComponent(placeQuery(p.name,p.area));
 }
 function bubbleRating(name){
- const r=RATINGS[name];
- if(r&&Number.isFinite(r.r))return {full:true,html:`<b>★ ${r.r.toFixed(1)}</b> · 후기 ${Number(r.n).toLocaleString()}개`,title:'카카오맵 공개 별점 (2026.12.30 확인)'};
- if(FIXED_NAMES.has(name))return {full:false,html:'별점 미제공 · 인기·검증',title:'카카오맵에 공개된 별점을 확인할 수 없는 장소예요'};
+ const d=RATINGS[name];
+ if(d&&Number.isFinite(d.r))return {full:true,html:`<b>★ ${d.r.toFixed(1)}</b> · 네이버 리뷰 ${Number(d.vr).toLocaleString()}`,title:'네이버 지도 공개 리뷰/별점 (2026.12.30 확인)'};
+ if(d&&Number.isFinite(d.vr))return {full:false,html:`네이버 리뷰 ${Number(d.vr).toLocaleString()}${Number.isFinite(d.br)?' · 블로그 '+Number(d.br).toLocaleString():''}`,title:'네이버 지도 공개 리뷰 (2026.12.30 확인)'};
+ if(FIXED_NAMES.has(name))return {full:false,html:'네이버 리뷰 미제공 · 인기·검증',title:'네이버 지도에 공개된 리뷰를 확인할 수 없는 장소예요'};
  return {full:false,html:'인기·정확도 상위',title:'카카오 Places API는 별점 숫자를 제공하지 않아요'};
 }
 /* 네이버 지도 커스텀 오버레이(OverlayView): 말풍선 카드를 마커 위치에 띄운다
@@ -1239,12 +1321,13 @@ function renderSkeleton(){
  cuisineRun++;
  $('cards').innerHTML=KIND.map((k,i)=>`<div class="card skel" style="--i:${i}" aria-hidden="true"><div class="card-top"></div><div class="card-photo" data-kind="${k}"></div><div class="card-body"><span class="kind">${k}</span><div class="sk-line" style="width:58%"></div><div class="sk-line sm" style="width:92%"></div><div class="sk-line sm" style="width:70%"></div></div></div>`).join('');
 }
-/* 카카오맵 공개 별점 배지: 확인된 값만 표시하고, 없으면 솔직하게 미제공으로 표시한다 */
+/* 네이버 지도 공개 리뷰·별점 배지: 확인된 값만 표시하고, 없으면 솔직하게 미제공으로 표시한다 */
 function ratingBadge(name){
- const r=RATINGS[name];
- if(r&&Number.isFinite(r.r))return `<div class="rating" title="카카오맵 공개 별점 (2026.12.30 확인)"><b>★ ${r.r.toFixed(1)}</b><span>카카오맵 · 후기 ${Number(r.n).toLocaleString()}개</span></div>`;
- if(FIXED_NAMES.has(name))return `<div class="rating none" title="카카오맵에 공개된 별점을 확인할 수 없는 장소예요"><span>카카오맵 별점 미제공 · 인기·검증 장소</span></div>`;
- return `<div class="rating none" title="카카오 Places API는 별점 숫자를 제공하지 않아요"><span>카카오 API 평점 미제공 · 인기·정확도 상위</span></div>`;
+ const d=RATINGS[name];
+ if(d&&Number.isFinite(d.r))return `<div class="rating" title="네이버 지도 공개 리뷰/별점 (2026.12.30 확인)"><b>★ ${d.r.toFixed(1)}</b><span>네이버 리뷰 ${Number(d.vr).toLocaleString()}${Number.isFinite(d.br)?' · 블로그 '+Number(d.br).toLocaleString():''}</span></div>`;
+ if(d&&Number.isFinite(d.vr))return `<div class="rating rev" title="네이버 지도 공개 리뷰 (2026.12.30 확인)"><span>네이버 방문자 리뷰 ${Number(d.vr).toLocaleString()}${Number.isFinite(d.br)?' · 블로그 '+Number(d.br).toLocaleString():''}</span></div>`;
+ if(FIXED_NAMES.has(name))return `<div class="rating none" title="네이버 지도에 공개된 리뷰를 확인할 수 없는 장소예요"><span>네이버 리뷰 미제공 · 인기·검증</span></div>`;
+ return `<div class="rating none" title="카카오 Places API는 별점 숫자를 제공하지 않아요"><span>인기·정확도 상위</span></div>`;
 }
 function applyCuisinePick(pick,chip){
  const card=$('cards').querySelector('.card[data-slot="0"]');if(!card)return;
@@ -1260,8 +1343,9 @@ function applyCuisinePick(pick,chip){
  const links=card.querySelectorAll('.card-actions > a');
  if(links[0])links[0].href=mapSearchUrl(placeQuery(pick[2],pick[0]));
  if(links[1])links[1].href='https://www.google.com/search?tbm=isch&q='+q;
- if(currentPlaces[0])currentPlaces[0]={name:pick[2],area:pick[0],kind:KIND[0],idx:0,lat:pick[7],lng:pick[8],url:pick[9]?String(pick[9]).replace(/^http:\/\//,'https://'):mapSearchUrl(placeQuery(pick[2],pick[0]))};
+ if(currentPlaces[0])currentPlaces[0]={name:pick[2],area:pick[0],kind:KIND[0],idx:0,desc:pick[3],lat:pick[7],lng:pick[8],url:pick[9]?String(pick[9]).replace(/^http:\/\//,'https://'):mapSearchUrl(placeQuery(pick[2],pick[0]))};
  if(last.length)last[0]=pick[2];
+ updateShare();
  const from=$('routeFrom').value,to=$('routeTo').value,mapName=v=>v===old?pick[2]:v;
  setRouteOptions(currentPlaces,mapName(from),mapName(to));
  showPlaces(currentPlaces);
@@ -1307,7 +1391,7 @@ function renderPicks(area,picks,opts={}){
  const n=+$('num').value;
  currentArea=area;restDefault=picks.find(p=>p[1]===0)||null;restCuisine='전체';restTarget='전체';cuisineRun++;
  last=opts.initial?[]:picks.map(p=>p[2]);
- currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1],lat:p[7],lng:p[8],url:p[9]?String(p[9]).replace(/^http:\/\//,'https://'):mapSearchUrl(placeQuery(p[2],p[0]))}));
+ currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1],desc:p[3],lat:p[7],lng:p[8],url:p[9]?String(p[9]).replace(/^http:\/\//,'https://'):mapSearchUrl(placeQuery(p[2],p[0]))}));
  $('title').textContent=`${area}에서 만나는 좋은 시간`;
  $('resultMeta').textContent=`${$('age').selectedOptions[0].text} · ${$('num').selectedOptions[0].text} · ${$('why').selectedOptions[0].text} 기준 추천 · 인기·검증 장소 우선 (별점은 카드에 표시)`;
  $('cards').innerHTML=picks.map(p=>{
@@ -1326,6 +1410,7 @@ function renderPicks(area,picks,opts={}){
  observeCards();
  if(opts.scroll!==false)$('results').scrollIntoView({behavior:reduceMotion.matches?'auto':'smooth'});
  showPlaces(currentPlaces);
+ updateShare();
 }
 let renderRun=0,lastTrigger=null;
 $('f').addEventListener('submit',async e=>{
@@ -1454,8 +1539,8 @@ function renderCoverPicks(area,originEl){
  coverArea=area;
  $('coverAreaName').textContent=area;
  list.innerHTML=picks.map(p=>{
-  const r=RATINGS[p[2]];
-  const star=r?`<span class="cp-star" title="카카오맵 공개 별점">★ ${r.r.toFixed(1)}</span>`:`<span class="cp-star none">인기·검증</span>`;
+  const dr=RATINGS[p[2]];
+  const star=dr&&Number.isFinite(dr.r)?`<span class="cp-star" title="네이버 지도 공개 리뷰/별점 (2026.12.30 확인)">★ ${dr.r.toFixed(1)}</span>`:(dr&&Number.isFinite(dr.vr)?`<span class="cp-star rev" title="네이버 지도 공개 리뷰 (2026.12.30 확인)">리뷰 ${Number(dr.vr).toLocaleString()}</span>`:`<span class="cp-star none">${FIXED_NAMES.has(p[2])?'리뷰 미제공':'인기·검증'}</span>`);
   return `<li><button type="button" class="cover-pick" data-area="${area}"><figure data-kind="${KIND[p[1]]}"><img alt="" referrerpolicy="no-referrer"></figure><span class="cp-text"><span class="cp-kind">${KIND[p[1]]}</span><span class="cp-name">${p[2]}</span><span class="cp-desc">${p[3]}</span></span>${star}</button></li>`;
  }).join('');
  list.querySelectorAll('figure').forEach((fig,i)=>setCoverPhoto(fig,picks[i][2],area,picks[i][1]));
@@ -1568,14 +1653,126 @@ document.addEventListener('keydown',e=>{
  const c=document.querySelector('.card.open');
  if(e.key==='Escape'&&c){openCard(null,true);c.querySelector('.pick').focus()}
 });
+/* ── 친구 초대 · 3곳 한 번에 공유 ─────────────────────────────── */
+const SHARE_BASE=location.protocol==='file:'?'https://choeeunjin464-ui.github.io/goodplace/':location.origin+location.pathname;
+const KIND_ICON=['🍽','☕','🌿'];
+function shareAreaLabel(){return currentArea||$('area').value||MAIN[0]}
+function shareUrl(){
+ try{
+  const u=new URL(SHARE_BASE),cur=new URLSearchParams(location.search);
+  const v=cur.get('v');if(v)u.searchParams.set('v',v);
+  u.searchParams.set('area',shareAreaLabel());
+  return u.toString();
+ }catch(_){return SHARE_BASE+'?area='+encodeURIComponent(shareAreaLabel())}
+}
+function shareTitle(){return `${shareAreaLabel()}에서 만나는 좋은 시간 · goodplace`}
+function shareShortText(){return `${shareAreaLabel()} 추천 3곳 · `+currentPlaces.slice(0,3).map(p=>p.name).join(' / ')}
+function shareCourseText(){
+ const lines=[`[goodplace] ${shareAreaLabel()}에서 만나는 좋은 시간`,''];
+ currentPlaces.slice(0,3).forEach((p,i)=>{
+  lines.push(`${i+1}. ${p.kind} · ${p.name}`);
+  if(p.desc)lines.push(`   ${p.desc}`);
+  lines.push(`   네이버 지도: ${p.url||naverMapUrl(p)}`);
+ });
+ lines.push('',`3곳 코스 보기: ${shareUrl()}`);
+ return lines.join('\n');
+}
+function updateShare(){
+ const box=$('shareUrl');if(!box)return;
+ const url=shareUrl();box.value=url;
+ const areaEl=$('shareAreaName');if(areaEl)areaEl.textContent=shareAreaLabel();
+ const list=$('shareCourse');
+ if(list)list.innerHTML=currentPlaces.slice(0,3).map((p,i)=>`<li><span class="sc-num">${i+1}</span><span class="sc-body"><span class="sc-kind">${KIND_ICON[i]||''} ${escHtml(p.kind)}</span><span class="sc-name">${escHtml(p.name)}</span><span class="sc-desc">${escHtml(p.desc||'')}</span><a class="sc-link" href="${escHtml(p.url||naverMapUrl(p))}" target="_blank" rel="noopener">네이버 지도에서 보기 ↗</a></span></li>`).join('');
+ const x=$('shareXBtn'),nv=$('shareNaverBtn');
+ if(x)x.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareShortText())+'&url='+encodeURIComponent(url);
+ if(nv)nv.href='https://share.naver.com/web/shareView?url='+encodeURIComponent(url)+'&title='+encodeURIComponent(shareTitle());
+}
+function setShareStatus(msg,kind){const el=$('shareStatus');if(el){el.textContent=msg;el.className='share-status'+(kind?' '+kind:'')}}
+async function copyText(text){
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}}catch(_){}
+ try{
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,text.length);
+  const ok=document.execCommand('copy');ta.remove();return ok;
+ }catch(_){return false}
+}
+const copyTimers=new Map();
+function flashCopied(btn){
+ if(!btn)return;
+ const label=btn.dataset.label||btn.textContent;btn.dataset.label=label;
+ btn.classList.add('copied');btn.textContent='복사됨 ✓';
+ if(!reduceMotion.matches){btn.getAnimations().forEach(a=>a.cancel());btn.animate([{transform:'scale(1)'},{transform:'scale(.93)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})}
+ clearTimeout(copyTimers.get(btn));copyTimers.set(btn,setTimeout(()=>{btn.classList.remove('copied');btn.textContent=label},2200));
+}
+async function copyShareText(text,btn,okMsg){
+ const ok=await copyText(text);
+ if(ok){flashCopied(btn);setShareStatus(okMsg,'ok');toast(okMsg)}
+ else{setShareStatus('복사에 실패했어요. 링크창을 길게 눌러 직접 복사해 주세요.','err');toast('복사에 실패했어요. 링크를 길게 눌러 복사해 주세요.')}
+ return ok;
+}
+let kakaoSharePromise=null;
+function loadKakaoShare(){
+ if(window.Kakao?.Share)return Promise.resolve(true);
+ if(kakaoSharePromise)return kakaoSharePromise;
+ kakaoSharePromise=new Promise(resolve=>{
+  const s=document.createElement('script');s.async=true;s.src='https://developers.kakao.com/sdk/js/kakao.min.js';
+  const timer=setTimeout(()=>resolve(false),6000);
+  s.onload=()=>{clearTimeout(timer);resolve(!!window.Kakao?.Share)};
+  s.onerror=()=>{clearTimeout(timer);resolve(false)};
+  document.head.appendChild(s);
+ });
+ return kakaoSharePromise;
+}
+async function shareToKakao(){
+ const url=shareUrl();
+ const ok=await loadKakaoShare();
+ if(ok){
+  try{
+   if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_JS_KEY);
+   window.Kakao.Share.sendDefault({
+    objectType:'text',
+    text:shareTitle()+'\n'+shareShortText(),
+    link:{mobileWebUrl:url,webUrl:url},
+    buttonTitle:'3곳 코스 보기',
+    buttons:[{title:'3곳 코스 보기',link:{mobileWebUrl:url,webUrl:url}}]
+   });
+   setShareStatus('카카오톡 공유 창을 열었어요. 보낼 친구를 골라 주세요.','ok');
+   return;
+  }catch(err){/* SDK 호출 실패 시 텍스트 복사로 대체 */}
+ }
+ await copyShareText(shareCourseText(),null,'3곳 코스 텍스트가 복사됐어요! 카카오톡에 붙여넣어 보세요.');
+}
+async function shareDevice(){
+ const url=shareUrl(),title=shareTitle(),text=shareShortText();
+ if(navigator.share){
+  try{await navigator.share({title,text,url});setShareStatus('공유 시트를 열었어요.','ok');return}
+  catch(err){if(err&&err.name==='AbortError'){setShareStatus('공유를 취소했어요.');return}}
+ }
+ await copyShareText(shareCourseText(),null,'3곳 코스 텍스트를 복사했어요! SNS에 붙여넣어 공유해 보세요.');
+}
+$('shareCopyBtn')?.addEventListener('click',()=>{const inp=$('shareUrl');inp.value=shareUrl();try{inp.focus();inp.select()}catch(_){}copyShareText(inp.value,$('shareCopyBtn'),'공유 링크를 복사했어요!')});
+$('shareCourseBtn')?.addEventListener('click',()=>copyShareText(shareCourseText(),$('shareCourseBtn'),'3곳 코스 텍스트를 복사했어요!'));
+$('shareKakaoBtn')?.addEventListener('click',shareToKakao);
+$('shareDeviceBtn')?.addEventListener('click',shareDevice);
+$('shareUrl')?.addEventListener('focus',e=>{try{e.target.select()}catch(_){}});
 /* 시작페이지 진입: 추천 장소 미리보기와 기본 동네(성수) 추천 카드를 바로 채워 둔다 */
-(function initStart(){
- const area=MAIN.includes($('area').value)?$('area').value:MAIN[0];
- renderCoverPicks(area,null);
- renderPicks(area,pickForArea(area).map(p=>p.slice()),{scroll:false,initial:true});
-})();
+function initStart(){
+ const urlArea=new URLSearchParams(location.search).get('area');
+ const fromUrl=urlArea&&(MAIN.includes(urlArea)||GU.includes(urlArea));
+ if(fromUrl)$('area').value=urlArea;
+ const value=$('area').value;
+ if(MAIN.includes(value)){
+  renderCoverPicks(value,null);
+  renderPicks(value,pickForArea(value).map(p=>p.slice()),{scroll:false,initial:true});
+ }else{
+  /* 공유 링크의 ?area=가 자치구인 경우: 동적 검색으로 바로 그 동네 추천을 띄운다 */
+  renderCoverPicks(MAIN[0],null);
+  $('f').requestSubmit();
+ }
+}
 loadNaverSdk();
 loadKakaoSdk();
+initStart();
 </script>
 </body>
 </html>
