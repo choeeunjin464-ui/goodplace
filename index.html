@@ -337,7 +337,18 @@ footer p{max-width:680px}
 #slideSource:hover{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.cover-picks{animation:none}}
 
-/* ── 카카오맵 마커 말풍선: 사진·별점·네이버/카카오 지도 바로가기 미니 카드 ── */
+/* ── 네이버 지도 번호 마커(커스텀 HTML) + 말풍선 미니 카드 ── */
+.gp-marker{display:flex;flex-direction:column;align-items:center;padding-bottom:6px;cursor:pointer;font-family:Manrope,Pretendard,sans-serif;user-select:none;-webkit-user-select:none;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 6px 10px rgba(30,57,50,.28))}
+.gp-marker-name{display:block;margin-bottom:5px;padding:6px 9px;border-radius:50px;background:#1e3932;color:#fff;font-size:12px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;border:1px solid rgba(255,255,255,.15)}
+.gp-marker-pin{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1e3932,#00754a);color:#fff;font-size:13px;font-weight:800;line-height:1;border:2.5px solid #fff;box-sizing:border-box;transition:background .22s ease}
+.gp-marker-pin::after{content:"";position:absolute;left:50%;top:100%;margin-top:-1px;transform:translateX(-50%);border:6px solid transparent;border-top:7px solid #00754a;border-bottom:0}
+.gp-marker:hover,.gp-marker:focus-visible{transform:scale(1.06)}
+.gp-marker:active{transform:scale(.95)}
+.gp-marker.on{transform:scale(1.08);filter:drop-shadow(0 10px 16px rgba(30,57,50,.4))}
+.gp-marker.on .gp-marker-name{background:#b07a12;border-color:rgba(255,255,255,.28)}
+.gp-marker.on .gp-marker-pin{background:linear-gradient(135deg,#b07a12,#d99a22)}
+.gp-marker.on .gp-marker-pin::after{border-top-color:#c1861a}
+.gp-bubble-anchor{position:absolute;z-index:20;pointer-events:none}
 .gp-bubble-wrap{position:relative;padding-bottom:40px;pointer-events:none}
 .gp-bubble-wrap::after{content:"";position:absolute;left:50%;bottom:34px;width:14px;height:14px;background:#fff;border-radius:2px;transform:translateX(-50%) rotate(45deg);box-shadow:4px 4px 10px rgba(30,57,50,.14);z-index:0;pointer-events:none}
 .gp-bubble{position:relative;z-index:1;width:252px;background:#fff;border-radius:18px;border:1px solid rgba(30,57,50,.08);box-shadow:0 16px 38px rgba(30,57,50,.24),0 3px 8px rgba(30,57,50,.1);overflow:hidden;font-family:Manrope,Pretendard,sans-serif;text-align:left;transform-origin:50% 100%;pointer-events:auto}
@@ -365,7 +376,7 @@ footer p{max-width:680px}
 .gp-bubble-btn.kakao{flex:0 0 auto;background:#fee500;color:#3b1d1e;box-shadow:0 6px 14px rgba(254,229,0,.3)}
 .gp-bubble-btn.kakao:hover{filter:brightness(.97);transform:translateY(-1px)}
 .gp-bubble-btn:active{transform:scale(.96)}
-@media(max-width:600px){.gp-bubble{width:228px}.gp-bubble-photo{height:98px}.gp-bubble-name{font-size:16px}.gp-bubble-btn{height:32px;padding:0 10px;font-size:11px}}
+@media(max-width:600px){.gp-bubble{width:228px}.gp-bubble-photo{height:98px}.gp-bubble-name{font-size:16px}.gp-bubble-btn{height:32px;padding:0 10px;font-size:11px}.gp-marker-name{font-size:11px;padding:5px 8px}.gp-marker-pin{width:30px;height:30px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.gp-bubble{animation:none!important}}
 </style>
 </head>
@@ -432,7 +443,7 @@ footer p{max-width:680px}
  <div class="wrap">
   <div class="section-head"><div><div class="eyebrow">MAP & ROUTE</div><h2>장소를 지도에서 보고,<br>이동 경로까지 확인해요.</h2><p>추천 장소의 위치를 지도에 표시하고 출발지와 도착지를 골라 이동 경로를 열 수 있어요.</p></div></div>
   <div class="map-layout">
-   <div id="map"><div class="map-placeholder"><b>카카오 지도를 불러오는 중</b><span>카카오맵 JavaScript 키를 확인한 뒤 지도를 표시합니다.</span></div></div>
+  <div id="map"><div class="map-placeholder"><b>네이버 지도를 불러오는 중</b><span>네이버 지도 Client ID를 확인한 뒤 지도를 표시합니다.</span></div></div>
    <aside class="map-side">
     <h3>장소 사이 이동하기</h3>
     <p>출발지와 도착지를 선택하고 이동 수단을 고르세요. 실시간 소요시간과 교통 상황은 카카오맵에서 확인할 수 있어요.</p>
@@ -444,7 +455,7 @@ footer p{max-width:680px}
      <button type="button" data-mode="car">자동차</button>
     </div>
     <div class="route-result" id="routeResult"><b>이동 경로 안내</b>추천 장소를 받은 뒤 출발지와 도착지를 선택하세요.</div>
-    <p class="map-footnote">※ 지도는 카카오맵 JavaScript API로 표시됩니다. 지도가 연결되지 않았을 때는 지도 자리에 안내가 보이고, 장소 추천과 카카오맵 길찾기 링크는 그대로 사용할 수 있어요. 지도 위 초록 점선은 두 장소를 이은 직선 경로이고, 실제 도보·대중교통·자동차 경로와 소요시간은 새 창에서 열리는 카카오맵에서 확인할 수 있어요.</p>
+    <p class="map-footnote">※ 지도는 네이버 지도(Naver Maps API v3)로 표시되고, 장소 검색과 사진은 카카오 Places 검색·Daum 이미지 검색으로 불러옵니다. 지도가 연결되지 않았을 때는 지도 자리에 안내가 보이고, 장소 추천과 카카오맵 길찾기 링크는 그대로 사용할 수 있어요. 지도 위 초록 점선은 두 장소를 이은 직선 경로이고, 실제 도보·대중교통·자동차 경로와 소요시간은 새 창에서 열리는 카카오맵에서 확인할 수 있어요.</p>
    </aside>
   </div>
  </div>
@@ -465,13 +476,15 @@ footer p{max-width:680px}
 <div class="toast" id="toast"></div>
 <script>
 /* ──────────────────────────────────────────────────────────────
-   [카카오맵 JavaScript 키를 여기에 붙여넣으세요]
-   1) https://developers.kakao.com → 내 애플리케이션 → 앱 키 → "JavaScript 키" 복사
-   2) 같은 앱의 [앱 설정 > 플랫폼 > Web] 에 사이트 도메인 등록
-      예) http://localhost:8000   (터미널에서 python3 -m http.server 8000 실행)
-   3) 이 파일은 file:// 로 더블클릭하지 말고 http://localhost 주소로 열어야 지도가 보입니다.
+   [지도 설정]
+   · 지도 화면: 네이버 지도(Naver Maps API v3) — NAVER_MAP_CLIENT_ID (ncpKeyId)
+     네이버 클라우드 콘솔 > Application Services > Maps > Dynamic Map + 서비스 URL 등록
+   · 장소 검색·사진: 카카오 Places SDK / Daum 이미지 검색 — KAKAO_JS_KEY
+     https://developers.kakao.com → 내 애플리케이션 → 앱 키 → "JavaScript 키"
+   · 이 파일은 file:// 로 더블클릭하지 말고 http/https 주소로 열어야 지도가 보입니다.
    ────────────────────────────────────────────────────────────── */
-const KAKAO_JS_KEY = "58ea7d512a497de8e31857ca3c85124d";
+const KAKAO_JS_KEY = "58ea7d512a497de8e31857ca3c85124d"; /* 카카오 Places 장소 검색·Daum 이미지 검색용 (지도는 네이버 지도로 표시) */
+const NAVER_MAP_CLIENT_ID = "9se9x2zb28"; /* 네이버 클라우드 콘솔 > Application Services > Maps (Dynamic Map)의 Client ID (ncpKeyId) */
 /* 아래 값만 채우면 네이버 사진 프록시가 켜집니다 */
 const NAVER_PROXY=''; /* 예: https://goodplace-photo.내계정.workers.dev */
 const PHOTO_CREDIT=NAVER_PROXY?'사진: 네이버 이미지 검색':'사진: Daum 이미지 검색';
@@ -622,7 +635,7 @@ const $=id=>document.getElementById(id);
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const group=(t,a)=>`<optgroup label="${t}">${a.map(v=>`<option>${v}</option>`).join('')}</optgroup>`;
 $('area').innerHTML=group('인기 동네',MAIN)+group('서울 전체 자치구',GU);
-let last=[],map=null,markers=[],openBubble=null,bubbleStamp=0,routeLine=null,currentPlaces=[],placeCoords={},kakaoState='idle',kakaoReady=false;
+let last=[],map=null,markers=[],openBubble=null,bubbleStamp=0,routeLine=null,currentPlaces=[],placeCoords={},kakaoState='idle',kakaoReady=false,naverState='idle',naverReady=false;
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
 /* 카카오맵 공식 URL (https://apis.map.kakao.com/web/guide/ 의 「지도 URL」 형식) */
 function mapSearchUrl(name){return 'https://map.kakao.com/link/search/'+encodeURIComponent(name)}
@@ -650,55 +663,66 @@ function haversine(a,b){
 }
 function mapNotice(title,body){$('map').innerHTML=`<div class="map-placeholder"><b>${title}</b><span>${body}</span></div>`}
 function hasKakaoKey(){return !!KAKAO_JS_KEY&&KAKAO_JS_KEY!=='YOUR_KAKAO_JAVASCRIPT_KEY'}
-function checkKakaoPrereqs(){
+function checkMapPrereqs(){
  if(window.location.protocol==='file:'){
-  mapNotice('카카오맵은 http/https 주소에서 열어야 보여요','지금은 <code>file://</code> 로 열려 있어 카카오 지도를 표시할 수 없어요.<br>공개 주소 <a href="https://choeeunjin464-ui.github.io/goodplace/" target="_blank" rel="noopener"><b>https://choeeunjin464-ui.github.io/goodplace/</b></a> 로 열면 카카오 지도가 바로 보여요.<br>직접 띄울 때는 VS Code의 Live Server를 쓰거나 터미널에서 <code>python3 -m http.server 8000</code> 을 실행한 뒤 <code>http://localhost:8000/index.html</code> 로 열어 주세요.');
-  return false;
- }
- if(!hasKakaoKey()){
-  mapNotice('카카오 지도 API 연결이 필요합니다','스크립트 맨 위의 <code>KAKAO_JS_KEY</code> 에 Kakao Developers(developers.kakao.com) &gt; 내 애플리케이션 &gt; 앱 키 의 <b>JavaScript 키</b>를 붙여넣으세요.<br>Kakao Developers &gt; 앱 설정 &gt; 플랫폼 &gt; Web 에 <code>http://localhost:8000</code>(또는 사용할 도메인)을 등록해야 지도가 표시됩니다.');
+  mapNotice('지도는 http/https 주소에서 열어야 보여요','지금은 <code>file://</code> 로 열려 있어 지도를 표시할 수 없어요.<br>공개 주소 <a href="https://choeeunjin464-ui.github.io/goodplace/" target="_blank" rel="noopener"><b>https://choeeunjin464-ui.github.io/goodplace/</b></a> 로 열면 네이버 지도가 바로 보여요.<br>직접 띄울 때는 VS Code의 Live Server를 쓰거나 터미널에서 <code>python3 -m http.server 8090</code> 을 실행한 뒤 <code>http://localhost:8090/index.html</code> 로 열어 주세요.');
   return false;
  }
  return true;
 }
 function initMap(){
  if(map)return true;
- if(!window.kakao?.maps)return false;
+ if(!window.naver?.maps)return false;
  try{
   $('map').innerHTML='';
-  map=new kakao.maps.Map($('map'),{center:new kakao.maps.LatLng(37.5665,126.9780),level:6,scrollwheel:true});
-  map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
-  kakao.maps.event.addListener(map,'click',()=>{if(Date.now()-bubbleStamp>150)closeBubble()});
+  map=new naver.maps.Map($('map'),{center:new naver.maps.LatLng(37.5665,126.9780),zoom:14,minZoom:7,maxZoom:19,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.RIGHT_CENTER},scrollWheel:true});
+  naver.maps.Event.addListener(map,'click',()=>{if(Date.now()-bubbleStamp>150)closeBubble()});
   return true;
  }catch(err){
   map=null;
-  mapNotice('카카오 지도를 표시하지 못했습니다','JavaScript 키와 등록한 사이트 도메인을 확인한 뒤 새로고침해 주세요.');
+  mapNotice('네이버 지도를 표시하지 못했습니다','Client ID(<code>ncpKeyId</code>)와 네이버 클라우드 콘솔에 등록한 서비스 URL을 확인한 뒤 새로고침해 주세요.');
   return false;
  }
 }
+/* 지도 엔진: 네이버 지도(Naver Maps API v3, 신규 Maps 상품은 ncpKeyId 파라미터) */
+function loadNaverSdk(){
+ if(naverState==='loading'||naverState==='ready')return;
+ if(!checkMapPrereqs()){naverState='blocked';return}
+ naverState='loading';
+ const failMsg='인터넷 연결을 확인한 뒤 새로고침해 주세요. 지도 없이도 장소 추천과 카카오맵 링크는 그대로 사용할 수 있어요.';
+ const script=document.createElement('script');
+ script.async=true;
+ script.src=`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_MAP_CLIENT_ID)}`;
+ const guard=setTimeout(()=>{if(!naverReady&&!map){naverState='failed';mapNotice('네이버 지도를 불러오지 못했습니다',failMsg)}},10000);
+ script.onload=()=>{
+  clearTimeout(guard);
+  if(!window.naver?.maps){naverState='failed';mapNotice('네이버 지도를 불러오지 못했습니다',failMsg);return}
+  if(initMap()){
+   naverReady=true;naverState='ready';
+   if(currentPlaces.length)showPlaces(currentPlaces);
+  }else{
+   naverState='failed';
+  }
+ };
+ script.onerror=()=>{clearTimeout(guard);naverState='failed';mapNotice('네이버 지도를 불러오지 못했습니다',failMsg)};
+ document.head.appendChild(script);
+}
+/* 카카오 SDK는 장소 검색(kakao.maps.services.Places) 전용으로만 불러온다 */
 function loadKakaoSdk(){
  if(kakaoState==='loading'||kakaoState==='ready')return;
- if(!checkKakaoPrereqs()){kakaoState='blocked';return}
+ if(!checkMapPrereqs()){kakaoState='blocked';return}
+ if(!hasKakaoKey()){kakaoState='failed';return}
  kakaoState='loading';
- const failMsg='인터넷 연결을 확인한 뒤 새로고침해 주세요. 지도 없이도 장소 추천과 카카오맵 링크는 그대로 사용할 수 있어요.';
  const script=document.createElement('script');
  script.async=true;
  script.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KAKAO_JS_KEY)}&autoload=false&libraries=services`;
  script.onload=()=>{
-  if(!window.kakao?.maps){kakaoState='failed';mapNotice('카카오 지도를 불러오지 못했습니다',failMsg);return}
-  const guard=setTimeout(()=>{if(!map){kakaoState='failed';mapNotice('카카오 지도를 불러오지 못했습니다','<code>KAKAO_JS_KEY</code> 가 올바른지, Kakao Developers &gt; 앱 설정 &gt; 플랫폼 &gt; Web 에 <code>http://localhost:8000</code> 같은 사이트 도메인이 등록되어 있는지 확인해 주세요.')}},8000);
+  if(!window.kakao?.maps){kakaoState='failed';return}
   try{
-   kakao.maps.load(()=>{
-    clearTimeout(guard);kakaoReady=true;
-    if(initMap()){kakaoState='ready';if(currentPlaces.length)showPlaces(currentPlaces)}
-    else kakaoState='failed';
-   });
-  }catch(err){
-   clearTimeout(guard);kakaoState='failed';
-   mapNotice('카카오 지도를 불러오지 못했습니다','<code>KAKAO_JS_KEY</code> 와 등록한 사이트 도메인을 확인해 주세요.');
-  }
+   kakao.maps.load(()=>{kakaoReady=true;kakaoState='ready'});
+  }catch(err){kakaoState='failed'}
  };
- script.onerror=()=>{kakaoState='failed';mapNotice('카카오 지도를 불러오지 못했습니다',failMsg)};
+ script.onerror=()=>{kakaoState='failed'};
  document.head.appendChild(script);
 }
 function clearOverlays(){
@@ -707,7 +731,7 @@ function clearOverlays(){
  markers=[];
  if(routeLine){routeLine.setMap(null);routeLine=null}
 }
-/* ── 카카오맵 마커 말풍선 카드: 사진·별점·네이버/카카오 지도 바로가기 ── */
+/* ── 지도(네이버) 마커 말풍선 카드: 사진·별점·네이버/카카오 지도 바로가기 ── */
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 /* 장소명+지역 검색어: 장소명에 이미 들어 있는 지역 토큰은 중복해서 붙이지 않는다 */
 function placeQuery(name,area){
@@ -723,8 +747,45 @@ function bubbleRating(name){
  if(FIXED_NAMES.has(name))return {full:false,html:'별점 미제공 · 인기·검증',title:'카카오맵에 공개된 별점을 확인할 수 없는 장소예요'};
  return {full:false,html:'인기·정확도 상위',title:'카카오 Places API는 별점 숫자를 제공하지 않아요'};
 }
+/* 네이버 지도 커스텀 오버레이(OverlayView): 말풍선 카드를 마커 위치에 띄운다 */
+let BubbleOverlayClass=null;
+function getBubbleOverlayClass(){
+ if(BubbleOverlayClass)return BubbleOverlayClass;
+ function BubbleOverlay(position,contentEl){
+  naver.maps.OverlayView.call(this);
+  this.position=position;this.contentEl=contentEl;this.container=null;
+ }
+ BubbleOverlay.prototype=new naver.maps.OverlayView();
+ BubbleOverlay.prototype.constructor=BubbleOverlay;
+ BubbleOverlay.prototype.onAdd=function(){
+  const panes=this.getPanes();
+  const host=panes.floatPane||panes.overlayLayer||panes.overlayImage;
+  const box=document.createElement('div');
+  box.className='gp-bubble-anchor';
+  box.appendChild(this.contentEl);
+  host.appendChild(box);
+  this.container=box;
+  this.draw();
+ };
+ BubbleOverlay.prototype.draw=function(){
+  if(!this.container)return;
+  const proj=this.getProjection();if(!proj||!this.position)return;
+  const pt=proj.fromCoordToOffset(this.position);
+  if(!pt)return;
+  this.container.style.left=pt.x+'px';
+  this.container.style.top=pt.y+'px';
+ };
+ BubbleOverlay.prototype.onRemove=function(){
+  if(this.container){this.container.remove();this.container=null}
+ };
+ BubbleOverlayClass=BubbleOverlay;
+ return BubbleOverlayClass;
+}
 function closeBubble(){
- if(openBubble&&openBubble.overlay)openBubble.overlay.setMap(null);
+ if(openBubble){
+  if(openBubble.markerEl)openBubble.markerEl.classList.remove('on');
+  if(openBubble.overlay)openBubble.overlay.setMap(null);
+ }
  openBubble=null;
 }
 /* 말풍선이 지도 위/옆으로 잘리면 보이도록 지도 중심을 부드럽게 이동 */
@@ -740,8 +801,8 @@ function adjustMapForBubble(el){
  if(!dx&&!dy)return;
  try{
   const proj=map.getProjection(),w=mapEl.clientWidth,h=mapEl.clientHeight;
-  const target=proj.coordsFromContainerPoint(new kakao.maps.Point(w/2-dx,h/2-dy));
-  map.panTo(target);
+  const target=proj.fromOffsetToCoord(new naver.maps.Point(w/2-dx,h/2-dy));
+  if(target)map.panTo(target,{duration:350,easing:'easeOutCubic'});
  }catch(_){}
 }
 function fillBubblePhoto(fig,p){
@@ -771,7 +832,7 @@ function fillBubblePhoto(fig,p){
   tryList(list,off);
  }).catch(()=>tryList(list,off));
 }
-function openPlaceBubble(p,pos){
+function openPlaceBubble(p,pos,markerEl){
  closeBubble();
  const r=bubbleRating(p.name),kind=escHtml(p.kind),name=escHtml(p.name);
  const wrap=document.createElement('div');
@@ -784,37 +845,59 @@ function openPlaceBubble(p,pos){
   `<div class="gp-bubble-actions"><a class="gp-bubble-btn naver" href="${escHtml(naverMapUrl(p))}" target="_blank" rel="noopener">네이버 지도로 보기</a>`+
   `<a class="gp-bubble-btn kakao" href="${escHtml(p.url?String(p.url).replace(/^http:\/\//,'https://'):mapSearchUrl(placeQuery(p.name,p.area)))}" target="_blank" rel="noopener">카카오맵</a></div></div></div>`;
  wrap.querySelector('.gp-bubble-close').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeBubble()});
+ /* 말풍선 안을 누를 때 지도 클릭·드래그가 함께 반응하지 않도록 */
+ ['click','pointerdown','mousedown'].forEach(t=>wrap.addEventListener(t,e=>e.stopPropagation()));
  fillBubblePhoto(wrap.querySelector('.gp-bubble-photo'),p);
- const overlay=new kakao.maps.CustomOverlay({position:pos,content:wrap,xAnchor:.5,yAnchor:1,clickable:true,zIndex:10});
+ const BubbleOverlay=getBubbleOverlayClass();
+ const overlay=new BubbleOverlay(pos,wrap);
  overlay.setMap(map);
  bubbleStamp=Date.now();
- openBubble={overlay,place:p,el:wrap};
+ if(markerEl)markerEl.classList.add('on');
+ openBubble={overlay,place:p,el:wrap,markerEl:markerEl||null};
  if(!reduceMotion.matches){const card=wrap.querySelector('.gp-bubble');if(card)card.style.animation='gpBubbleIn .34s cubic-bezier(.22,1,.36,1) both'}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(openBubble&&openBubble.el===wrap)adjustMapForBubble(wrap)}));
+}
+/* 네이버 지도 커스텀 HTML 번호 마커: 번호 핀 + “1. 장소명” 라벨 */
+function createNumberedMarker(p,num,pos,onActivate){
+ const el=document.createElement('div');
+ el.className='gp-marker';
+ el.setAttribute('role','button');
+ el.setAttribute('tabindex','0');
+ el.setAttribute('aria-label',`${num}. ${p.name}`);
+ el.innerHTML=`<span class="gp-marker-name">${escHtml(num+'. '+p.name)}</span><span class="gp-marker-pin">${num}</span>`;
+ /* 앵커 계산용 오프스크린 측정 */
+ const holder=document.createElement('div');
+ holder.style.cssText='position:absolute;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none';
+ holder.appendChild(el);document.body.appendChild(holder);
+ const w=Math.max(1,el.offsetWidth),h=Math.max(1,el.offsetHeight);
+ holder.remove();
+ const marker=new naver.maps.Marker({position:pos,map:map,icon:{content:el,size:new naver.maps.Size(w,h),anchor:new naver.maps.Point(w/2,h)},zIndex:5,clickable:true});
+ el.addEventListener('click',e=>{e.stopPropagation();onActivate(marker,el)});
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();onActivate(marker,el)}});
+ return {marker,el};
 }
 function showPlaces(places){
  placeCoords={};
  places.forEach(p=>{const c=coordFor(p);if(c)placeCoords[p.name]={lat:c[0],lng:c[1]}});
  if(!initMap())return;
  clearOverlays();
- const bounds=new kakao.maps.LatLngBounds();
+ const bounds=new naver.maps.LatLngBounds();
+ let n=0,lastPos=null;
  places.forEach(p=>{
   const c=coordFor(p);if(!c)return;
-  const pos=new kakao.maps.LatLng(c[0],c[1]);
-  const marker=new kakao.maps.Marker({position:pos,map,title:p.name});
-  kakao.maps.event.addListener(marker,'click',()=>{
+  const pos=new naver.maps.LatLng(c[0],c[1]);
+  const num=++n;
+  const {marker,el}=createNumberedMarker(p,num,pos,()=>{
    if(openBubble&&openBubble.place===p){closeBubble();return}
-   openPlaceBubble(p,pos);
+   openPlaceBubble(p,pos,el);
   });
   markers.push(marker);
-  const tag=document.createElement('div');
-  tag.textContent=`${markers.length/2+.5|0}. ${p.name}`;
-  tag.style.cssText='background:#1e3932;color:#fff;padding:5px 10px;border-radius:4px;font:700 12px sans-serif;white-space:nowrap';
-  const label=new kakao.maps.CustomOverlay({position:pos,content:tag,yAnchor:2.7});
-  label.setMap(map);markers.push(label);
   bounds.extend(pos);
+  lastPos=pos;
  });
- if(markers.length){map.relayout();map.setBounds(bounds)}
+ if(!n)return;
+ if(n===1){map.setCenter(lastPos);map.setZoom(16)}
+ else map.fitBounds(bounds,{maxZoom:16});
 }
 let lastMode='walk';
 function drawRoute(from,to,mode,openWin=true){
@@ -822,11 +905,11 @@ function drawRoute(from,to,mode,openWin=true){
  if(!a||!b){toast('장소 위치를 찾을 수 없습니다.');return}
  if(map){
   if(routeLine){routeLine.setMap(null);routeLine=null}
-  const path=[new kakao.maps.LatLng(a.lat,a.lng),new kakao.maps.LatLng(b.lat,b.lng)];
-  routeLine=new kakao.maps.Polyline({map,path,strokeWeight:4,strokeColor:'#00754a',strokeOpacity:0.95,strokeStyle:'dash'});
-  const bounds=new kakao.maps.LatLngBounds();
+  const path=[new naver.maps.LatLng(a.lat,a.lng),new naver.maps.LatLng(b.lat,b.lng)];
+  routeLine=new naver.maps.Polyline({map:map,path:path,strokeWeight:4,strokeColor:'#00754a',strokeOpacity:0.95,strokeStyle:'dash'});
+  const bounds=new naver.maps.LatLngBounds();
   path.forEach(p=>bounds.extend(p));
-  map.setBounds(bounds);
+  map.fitBounds(bounds,{maxZoom:16});
  }
  const km=haversine(a,b),dist=km<1?`${Math.round(km*1000)}m`:`${km.toFixed(1)}km`;
  const label=MODE_LABEL[mode]||'이동';
@@ -1473,6 +1556,7 @@ document.addEventListener('keydown',e=>{
  renderCoverPicks(area,null);
  renderPicks(area,pickForArea(area).map(p=>p.slice()),{scroll:false,initial:true});
 })();
+loadNaverSdk();
 loadKakaoSdk();
 </script>
 </body>
