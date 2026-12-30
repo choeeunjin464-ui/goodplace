@@ -747,13 +747,15 @@ function bubbleRating(name){
  if(FIXED_NAMES.has(name))return {full:false,html:'별점 미제공 · 인기·검증',title:'카카오맵에 공개된 별점을 확인할 수 없는 장소예요'};
  return {full:false,html:'인기·정확도 상위',title:'카카오 Places API는 별점 숫자를 제공하지 않아요'};
 }
-/* 네이버 지도 커스텀 오버레이(OverlayView): 말풍선 카드를 마커 위치에 띄운다 */
+/* 네이버 지도 커스텀 오버레이(OverlayView): 말풍선 카드를 마커 위치에 띄운다
+   · 말풍선 앵커는 마커 DOM(번호 핀)의 아래 가운데를 기준으로 계산해
+     네이버 내부 패널 오프셋·애니메이션과 무관하게 항상 마커 위에 딱 붙는다. */
 let BubbleOverlayClass=null;
 function getBubbleOverlayClass(){
  if(BubbleOverlayClass)return BubbleOverlayClass;
- function BubbleOverlay(position,contentEl){
+ function BubbleOverlay(position,contentEl,anchorEl){
   naver.maps.OverlayView.call(this);
-  this.position=position;this.contentEl=contentEl;this.container=null;
+  this.position=position;this.contentEl=contentEl;this.anchorEl=anchorEl||null;this.container=null;
  }
  BubbleOverlay.prototype=new naver.maps.OverlayView();
  BubbleOverlay.prototype.constructor=BubbleOverlay;
@@ -765,20 +767,25 @@ function getBubbleOverlayClass(){
   box.appendChild(this.contentEl);
   host.appendChild(box);
   this.container=box;
-  /* 네이버 오버레이 패널이 지도 컨테이너 안에서 갖는 자체 오프셋(예: 상단 -18px) 보정 */
-  try{
-   const hr=host.getBoundingClientRect(),mr=$('map').getBoundingClientRect();
-   this.offX=hr.left-mr.left;this.offY=hr.top-mr.top;
-  }catch(_){this.offX=0;this.offY=0}
   this.draw();
  };
  BubbleOverlay.prototype.draw=function(){
   if(!this.container)return;
-  const proj=this.getProjection();if(!proj||!this.position)return;
-  const pt=proj.fromCoordToOffset(this.position);
-  if(!pt)return;
-  this.container.style.left=(pt.x-(this.offX||0))+'px';
-  this.container.style.top=(pt.y-(this.offY||0))+'px';
+  const mapEl=$('map'),mr=mapEl.getBoundingClientRect();
+  const pr=this.container.parentElement.getBoundingClientRect();
+  let x=null,y=null;
+  if(this.anchorEl&&this.anchorEl.isConnected){
+   const ar=this.anchorEl.getBoundingClientRect();
+   if(ar.width){x=ar.left+ar.width/2-mr.left;y=ar.bottom-mr.top}
+  }
+  if(x===null){
+   const proj=this.getProjection();if(!proj||!this.position)return;
+   const pt=proj.fromCoordToOffset(this.position);
+   if(!pt)return;
+   x=pt.x;y=pt.y;
+  }
+  this.container.style.left=(x-(pr.left-mr.left))+'px';
+  this.container.style.top=(y-(pr.top-mr.top))+'px';
  };
  BubbleOverlay.prototype.onRemove=function(){
   if(this.container){this.container.remove();this.container=null}
@@ -793,6 +800,19 @@ function closeBubble(){
  }
  openBubble=null;
 }
+/* 지도 내용을 화면 픽셀 (dx, dy)만큼 부드럽게 이동(양수 = 오른쪽·아래로).
+   네이버 지도 줌 단계는 256×2^zoom 월드 픽셀의 웹 메르카토르를 쓴다. */
+function panMapByPixels(dx,dy){
+ if(!map||(!dx&&!dy))return;
+ try{
+  const c=map.getCenter(),z=map.getZoom(),W=256*Math.pow(2,z);
+  const merc=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360));
+  const inv=m=>(2*Math.atan(Math.exp(m))-Math.PI/2)*180/Math.PI;
+  const lng=c.lng()-dx/W*360;
+  const lat=inv(merc(c.lat())+dy*2*Math.PI/W);
+  map.panTo(new naver.maps.LatLng(lat,lng),{duration:350});
+ }catch(_){}
+}
 /* 말풍선이 지도 위/옆으로 잘리면 보이도록 지도 중심을 부드럽게 이동 */
 function adjustMapForBubble(el){
  if(!map||!el||!el.isConnected)return;
@@ -804,11 +824,7 @@ function adjustMapForBubble(el){
  if(br.left<mr.left+pad)dx=(mr.left+pad)-br.left;
  else if(br.right>mr.right-pad)dx=-((br.right)-(mr.right-pad));
  if(!dx&&!dy)return;
- try{
-  const proj=map.getProjection(),w=mapEl.clientWidth,h=mapEl.clientHeight;
-  const target=proj.fromOffsetToCoord(new naver.maps.Point(w/2-dx,h/2-dy));
-  if(target)map.panTo(target,{duration:350,easing:'easeOutCubic'});
- }catch(_){}
+ panMapByPixels(dx,dy);
 }
 function fillBubblePhoto(fig,p){
  const img=fig.querySelector('img');if(!img)return;
@@ -854,7 +870,7 @@ function openPlaceBubble(p,pos,markerEl){
  ['click','pointerdown','mousedown'].forEach(t=>wrap.addEventListener(t,e=>e.stopPropagation()));
  fillBubblePhoto(wrap.querySelector('.gp-bubble-photo'),p);
  const BubbleOverlay=getBubbleOverlayClass();
- const overlay=new BubbleOverlay(pos,wrap);
+ const overlay=new BubbleOverlay(pos,wrap,markerEl||null);
  overlay.setMap(map);
  bubbleStamp=Date.now();
  if(markerEl)markerEl.classList.add('on');
