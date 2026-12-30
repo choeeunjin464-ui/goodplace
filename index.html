@@ -709,9 +709,13 @@ function clearOverlays(){
 }
 /* ── 카카오맵 마커 말풍선 카드: 사진·별점·네이버/카카오 지도 바로가기 ── */
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* 장소명+지역 검색어: 장소명에 이미 들어 있는 지역 토큰은 중복해서 붙이지 않는다 */
+function placeQuery(name,area){
+ const areaTokens=String(area||'').replace(/[·•]/g,' ').trim().split(/\s+/).filter(Boolean);
+ return [name,...areaTokens.filter(t=>!String(name||'').includes(t))].join(' ').trim();
+}
 function naverMapUrl(p){
- const area=String(p.area||'').replace(/[·•]/g,' ').trim();
- return 'https://map.naver.com/p/search/'+encodeURIComponent([p.name,area].filter(Boolean).join(' '));
+ return 'https://map.naver.com/p/search/'+encodeURIComponent(placeQuery(p.name,p.area));
 }
 function bubbleRating(name){
  const r=RATINGS[name];
@@ -772,13 +776,13 @@ function openPlaceBubble(p,pos){
  const r=bubbleRating(p.name),kind=escHtml(p.kind),name=escHtml(p.name);
  const wrap=document.createElement('div');
  wrap.className='gp-bubble-wrap';
- wrap.innerHTML=`<div class="gp-bubble" role="dialog" aria-label="${name} 정보">`+
+ wrap.innerHTML=`<div class="gp-bubble" role="group" aria-label="${name} 정보">`+
   `<button type="button" class="gp-bubble-close" aria-label="말풍선 닫기"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`+
   `<figure class="gp-bubble-photo" data-kind="${kind}"><img alt="${name} 사진" referrerpolicy="no-referrer"><span class="gp-bubble-ph-kind">${kind}</span><span class="gp-bubble-ph-empty" aria-hidden="true">${kind}</span></figure>`+
   `<div class="gp-bubble-body"><h4 class="gp-bubble-name">${name}</h4>`+
   `<span class="gp-bubble-rating${r.full?'':' none'}" title="${escHtml(r.title)}">${r.html}</span>`+
   `<div class="gp-bubble-actions"><a class="gp-bubble-btn naver" href="${escHtml(naverMapUrl(p))}" target="_blank" rel="noopener">네이버 지도로 보기</a>`+
-  `<a class="gp-bubble-btn kakao" href="${escHtml(p.url||mapSearchUrl(p.name+(p.area?' '+p.area:'')))}" target="_blank" rel="noopener">카카오맵</a></div></div></div>`;
+  `<a class="gp-bubble-btn kakao" href="${escHtml(p.url?String(p.url).replace(/^http:\/\//,'https://'):mapSearchUrl(placeQuery(p.name,p.area)))}" target="_blank" rel="noopener">카카오맵</a></div></div></div>`;
  wrap.querySelector('.gp-bubble-close').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeBubble()});
  fillBubblePhoto(wrap.querySelector('.gp-bubble-photo'),p);
  const overlay=new kakao.maps.CustomOverlay({position:pos,content:wrap,xAnchor:.5,yAnchor:1,clickable:true,zIndex:10});
@@ -1155,7 +1159,7 @@ function applyCuisinePick(pick,chip){
  const links=card.querySelectorAll('.card-actions > a');
  if(links[0])links[0].href=mapSearchUrl(pick[2]+' '+pick[0]);
  if(links[1])links[1].href='https://www.google.com/search?tbm=isch&q='+q;
- if(currentPlaces[0])currentPlaces[0]={name:pick[2],area:pick[0],kind:KIND[0],idx:0,lat:pick[7],lng:pick[8],url:pick[9]||mapSearchUrl(pick[2]+' '+pick[0])};
+ if(currentPlaces[0])currentPlaces[0]={name:pick[2],area:pick[0],kind:KIND[0],idx:0,lat:pick[7],lng:pick[8],url:pick[9]?String(pick[9]).replace(/^http:\/\//,'https://'):mapSearchUrl(placeQuery(pick[2],pick[0]))};
  if(last.length)last[0]=pick[2];
  const from=$('routeFrom').value,to=$('routeTo').value,mapName=v=>v===old?pick[2]:v;
  setRouteOptions(currentPlaces,mapName(from),mapName(to));
@@ -1202,7 +1206,7 @@ function renderPicks(area,picks,opts={}){
  const n=+$('num').value;
  currentArea=area;restDefault=picks.find(p=>p[1]===0)||null;restCuisine='전체';restTarget='전체';cuisineRun++;
  last=opts.initial?[]:picks.map(p=>p[2]);
- currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1],lat:p[7],lng:p[8],url:p[9]||mapSearchUrl(p[2]+' '+p[0])}));
+ currentPlaces=picks.map(p=>({name:p[2],area:p[0],kind:KIND[p[1]],idx:p[1],lat:p[7],lng:p[8],url:p[9]?String(p[9]).replace(/^http:\/\//,'https://'):mapSearchUrl(placeQuery(p[2],p[0]))}));
  $('title').textContent=`${area}에서 만나는 좋은 시간`;
  $('resultMeta').textContent=`${$('age').selectedOptions[0].text} · ${$('num').selectedOptions[0].text} · ${$('why').selectedOptions[0].text} 기준 추천 · 인기·검증 장소 우선 (별점은 카드에 표시)`;
  $('cards').innerHTML=picks.map(p=>{
