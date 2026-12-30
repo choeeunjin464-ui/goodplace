@@ -1208,7 +1208,7 @@ fetch('https://ko.wikipedia.org/w/api.php?action=query&format=json&origin=*&redi
  setInterval(()=>{if(list.length>1&&!box.matches(':hover'))show(list[(list.indexOf(now)+1)%list.length])},3000);
 })();
 $('tape').textContent='GOOD PEOPLE, GOOD PLACES · 밥 먹고 커피 마시고 한 곳 더 · '.repeat(12);
-/* ── 시작페이지 추천 장소 미리보기: 동네 버튼에 올리거나 포커스하면 누른 버튼 방향에서 미리보기가 펼쳐진다 ── */
+/* ── 시작페이지 추천 장소 미리보기: 동네 버튼을 누르면 누른 버튼 방향에서 미리보기가 펼쳐진다 ── */
 function pickForArea(area){return KIND.map((_,i)=>P.find(p=>p[0]===area&&p[1]===i)).filter(Boolean)}
 function setCoverPhoto(fig,name,area,kind){
  const img=fig.querySelector('img');
@@ -1260,11 +1260,9 @@ $('coverPickList')?.addEventListener('click',e=>{
  const b=e.target.closest('.cover-pick');if(!b)return;
  $('area').value=b.dataset.area;lastTrigger=b;$('f').requestSubmit();
 });
-/* 첫 화면 동네 버튼: hover/focus 시 추천 장소 미리보기가 누른 버튼 방향에서 펼쳐지고, 클릭하면 추천 카드가 그 버튼 방향에서 피어난다 */
+/* 첫 화면 동네 버튼: 클릭하면 추천 장소 미리보기가 누른 버튼 방향에서 펼쳐지고, 추천 카드도 그 버튼 방향에서 피어난다 */
 document.querySelectorAll('.station[data-area]').forEach(b=>{
  const area=b.dataset.area;
- b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')renderCoverPicks(area,b)});
- b.addEventListener('focus',()=>renderCoverPicks(area,b));
  b.addEventListener('click',()=>{
   $('area').value=area;
   renderCoverPicks(area,b);
