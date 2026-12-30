@@ -1264,7 +1264,6 @@ $('coverPickList')?.addEventListener('click',e=>{
 document.querySelectorAll('.station[data-area]').forEach(b=>{
  const area=b.dataset.area;
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')renderCoverPicks(area,b)});
- b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){const cur=$('area').value;if(MAIN.includes(cur)&&cur!==area)renderCoverPicks(cur,null)}});
  b.addEventListener('focus',()=>renderCoverPicks(area,b));
  b.addEventListener('click',()=>{
   $('area').value=area;
