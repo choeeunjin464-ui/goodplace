@@ -136,23 +136,14 @@ h1 em{font-style:normal;color:var(--accent)}
 .tape{background:var(--deep);color:#e0eee8;overflow:hidden;white-space:nowrap;padding:15px 0;font-size:13px;font-weight:700;letter-spacing:.06em}
 .tape span{display:inline-block;animation:marquee 30s linear infinite}
 @keyframes marquee{to{transform:translateX(-50%)}}
-.canvas{padding:78px 0}
-.canvas-intro{max-width:650px;color:var(--muted);margin:12px 0 28px}
-.design-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.design-tile{background:var(--paper);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-.design-tile h3{color:var(--deep);font-size:15px;margin-bottom:16px}
-.swatches{display:flex;gap:7px;flex-wrap:wrap}
-.swatch{width:34px;height:34px;border-radius:50%;border:1px solid #0001}
-.type-sample{font-size:36px;letter-spacing:-.06em;font-weight:800;color:var(--deep)}
-.design-tile p{font-size:12px;color:var(--muted);margin-top:9px}
 footer{background:var(--deep);color:#d7e4de;padding:34px 0;font-size:12px}
 .footer-inner{display:flex;justify-content:space-between;gap:24px;align-items:start}
 footer b{font-size:18px;color:white}
 footer p{max-width:680px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--deep);color:white;padding:12px 18px;border-radius:50px;font-size:13px;transition:.3s;z-index:20}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:900px){.hero{grid-template-columns:1fr 1fr;gap:24px}.finder-grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.map-layout{grid-template-columns:1fr}.design-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.wrap{width:min(100% - 32px,1240px)}nav{height:64px}.nav-right>a:first-child{display:none}.hero{grid-template-columns:1fr;padding:36px 0 28px}.hero-visual,.hero-visual img{min-height:280px}.hero-copy>p{font-size:15px}.photo-strip{margin-bottom:36px}.finder{border-radius:20px}.finder-top{display:block}.finder-grid{grid-template-columns:1fr 1fr;gap:14px}.finder-actions .pill{width:100%}.cards{grid-template-columns:1fr}.card h3{font-size:23px}#results{padding:56px 0 44px}.map-section{padding:52px 0}#map{height:350px}.design-grid{grid-template-columns:1fr 1fr}.design-tile{padding:15px}.footer-inner{display:block}.footer-inner p{margin-top:12px}}
+@media(max-width:900px){.hero{grid-template-columns:1fr 1fr;gap:24px}.finder-grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.map-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.wrap{width:min(100% - 32px,1240px)}nav{height:64px}.nav-right>a:first-child{display:none}.hero{grid-template-columns:1fr;padding:36px 0 28px}.hero-visual,.hero-visual img{min-height:280px}.hero-copy>p{font-size:15px}.photo-strip{margin-bottom:36px}.finder{border-radius:20px}.finder-top{display:block}.finder-grid{grid-template-columns:1fr 1fr;gap:14px}.finder-actions .pill{width:100%}.cards{grid-template-columns:1fr}.card h3{font-size:23px}#results{padding:56px 0 44px}.map-section{padding:52px 0}#map{height:350px}.footer-inner{display:block}.footer-inner p{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.drag-tip .dot{animation:none!important}}
 @media(max-width:600px){.line{grid-template-columns:repeat(4,1fr);row-gap:28px}.line::before{display:none}.station{font-size:12px}.drag-tip{right:4px;top:-18px;font-size:11px;padding:7px 12px 7px 9px}}
 /* 카카오맵 공개 리뷰·별점 (출처 표기용) */
@@ -506,16 +497,6 @@ footer p{max-width:680px}
  </div>
 </section>
 <div class="tape" aria-hidden="true"><span id="tape"></span></div>
-<section class="wrap canvas">
- <div class="eyebrow">DESIGN SYSTEM</div><h2 style="font-size:clamp(30px,4vw,44px);color:var(--deep);letter-spacing:-.06em;margin-top:8px">따뜻하고 편안한 goodplace</h2>
- <p class="canvas-intro">스타벅스의 차분한 그린과 크림 톤을 바탕으로, 장소를 고르는 과정이 편안하고 명확하게 느껴지도록 구성했습니다.</p>
- <div class="design-grid">
-  <div class="design-tile"><h3>COLOR PALETTE</h3><div class="swatches"><i class="swatch" style="background:#f2f0eb"></i><i class="swatch" style="background:#006241"></i><i class="swatch" style="background:#00754a"></i><i class="swatch" style="background:#1e3932"></i><i class="swatch" style="background:#d4e9e2"></i></div><p>크림 배경 · 시그니처 그린 · 딥 그린</p></div>
-  <div class="design-tile"><h3>TYPOGRAPHY</h3><div class="type-sample">Aa 가나</div><p>Manrope와 Pretendard를 조합한 선명한 타이포그래피</p></div>
-  <div class="design-tile"><h3>BUTTON</h3><button class="pill" type="button">장소 찾아보기</button><p>둥근 실루엣과 명확한 대비, 짧은 호버 모션</p></div>
-  <div class="design-tile"><h3>INTERACTION</h3><div style="height:34px;width:34px;border-radius:50%;background:var(--accent);transition:transform .5s var(--ease)" onmouseover="this.style.transform='translateX(120px)'" onmouseout="this.style.transform='none'"></div><p>부드러운 등장 애니메이션과 반응형 레이아웃</p></div>
- </div>
-</section>
 </main>
 <section class="wrap share-section" id="share" aria-labelledby="shareTitle">
  <div class="share-card">
